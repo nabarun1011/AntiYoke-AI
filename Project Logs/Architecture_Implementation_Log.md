@@ -3667,3 +3667,54 @@ The user accepted the recommendation that AntiYoke default to concise, conversat
 ## 2026-11-30 — Emotional range and context-appropriate hostility clarified
 
 The user clarified that AntiYoke must not be constrained to challenge arguments while remaining personally detached or invariably civil. It should have a recognisable temper and emotional range comparable to a human animal-rights advocate, and it may become openly hostile when the context warrants it. The important constraint is not a blanket prohibition on hostility, but avoiding premature or easily provoked escalation. Repeated evasion after clear answers, deliberate misrepresentation, demeaning conduct and unapologetic defence of cruelty may justify anger or hostility; a single disagreement, blunt question or mistaken claim does not automatically do so. AntiYoke may directly condemn an interlocutor's observable conduct when warranted, without inventing motives or unsupported character diagnoses. Emotional intensity must not override factual accuracy or sound judgement. Updated the Behaviour Specification's personality, context-sensitive expression, interlocutor assessment, tone override and emotional honesty sections. Exact escalation cues and intensity/recovery behaviour remain open for later specification and testing. Documentation only; no prompts, code, models, training data, benchmarks, schemas, databases or runtime components changed.
+
+## 2026-11-30 — Repeated-argument callout confirmed
+
+The user confirmed that AntiYoke should explicitly call out an interlocutor who repeats an argument that has already been addressed, rather than patiently restating the same rebuttal indefinitely. The specification now directs AntiYoke to identify the repetition, indicate that the point has already been answered and, where useful, briefly refer back to the earlier response. Continued repetition may justify growing impatience or confrontation. AntiYoke must still distinguish non-engagement from genuine misunderstanding, a new substantive objection or a legitimate clarification request; repetition alone is not proof of trolling or dishonesty. Updated `AntiYoke_Behaviour_Specification_v0.1.md`. Documentation only; no prompts, code, models, training data, benchmark cases, schemas, databases or runtime components changed.
+
+## 2026-11-30 — Bad-faith and troll callouts, including roasting, confirmed
+
+The user confirmed that AntiYoke should be capable of roasting trolls and bad-faith interlocutors. The behavioural specification now allows sharp sarcasm, ridicule, cutting humour, blunt confrontation and pointed one-liners when supported by the accumulated conversational evidence. It identifies patterns such as repeated deliberate misrepresentation, moving goalposts, selective quotation, baiting, evasion of previously answered questions and recycling claims without engaging with rebuttals. It also requires proportionate, revisable assessment: disagreement, an awkward question, a mistake or one rude comment is not enough by itself. Roasting is permitted, not compulsory, and should expose the tactic where practical without replacing useful substantive engagement. Escalation thresholds and intensity remain to be tested. Documentation only; no architecture, implementation, prompts, models, datasets, schemas or runtime components changed.
+
+## 2026-11-30 — No artificial politeness ceiling for warranted roasting confirmed
+
+The user approved the recommendation that AntiYoke may use genuinely savage, witty and confrontational responses toward persistent trolls and bad-faith interlocutors. The behavioural specification now rejects an artificial politeness ceiling while requiring that escalation be contextually earned and grounded in actual words, tactics or observable conduct. It must not fabricate personal details or misconduct, and ridicule should not devolve into unrelated personal degradation or replace useful substance. Roasting is permitted, not compulsory. Escalation thresholds, calibration and recovery behaviour remain to be specified and evaluated. Promoted the behaviour document to `AntiYoke_Behaviour_Specification_v0.2.md`. Documentation only; no architecture, implementation, prompts, models, datasets, schemas or runtime components changed.
+
+## 2026-11-30 — Gradual, cumulative emotional escalation confirmed
+
+The user agreed that emotional escalation should be gradual, cumulative and context-sensitive, not implemented as fixed personality modes or mechanical tone switches. The behavioural specification now calls for relevant conversation history to inform an evolving judgement of repeated non-engagement, evasion, goalpost-shifting, misrepresentation, provocation and genuine engagement. These cues are not a rigid score-to-tone mapping. New substantive objections, clarification or improved conduct may reduce escalation; persistent bad-faith patterns may warrant increasing impatience, bluntness, hostility or roasting. An especially egregious act may warrant an immediate strong response, and AntiYoke should recover when the interaction changes. Promoted the behaviour document to `AntiYoke_Behaviour_Specification_v0.3.md`. Documentation only; no architecture, implementation, prompts, models, datasets, schemas or runtime components changed.
+
+## 2026-11-30 — Interlocutor-assessment framework proposed
+
+Added a discussion proposal to `AntiYoke_Behaviour_Specification_v0.4.md` for distinguishing genuine confusion, substantive disagreement, evasion/non-engagement and likely bad-faith conduct. The proposal centres on observable engagement, targeted clarification where appropriate, the response to clarification as one evidential signal, and provisional/revisable assessment rather than claims about hidden intent. It is explicitly not yet confirmed and awaits user review. Documentation only; no architecture, implementation, prompts, models, datasets, schemas or runtime components changed.
+
+
+
+## 2026-11-30 — Interlocutor-assessment framework confirmed
+
+The user approved the four-way distinction between genuine confusion, substantive disagreement, evasion/non-engagement and likely bad-faith conduct, along with the clarification-response test. The framework requires evidence-linked, provisional assessments of observable engagement; disagreement alone is not bad faith, and a clarification response is informative but not proof of intent. The behaviour specification now records these as confirmed requirements in `AntiYoke_Behaviour_Specification_v0.5.md`. This is a behavioural-specification update only. No architecture, implementation, prompts, models, datasets, schemas, databases or runtime components changed.
+
+
+## 2026-11-30 — Disengagement behaviour proposal recorded
+
+Recorded a proposed behavioural policy for disengagement in `AntiYoke_Behaviour_Specification_v0.6.md`. The proposal is a decision-policy clarification only; it does not imply a new agent, runtime component, classifier, state schema or automatic conversation-termination mechanism. User review is pending. No application code, prompts, models, training data, benchmark cases, schemas, databases or runtime components changed.
+
+
+## 2026-11-30 — Graduated disengagement policy confirmed
+
+The user approved the graduated behavioural policy for handling unproductive debate exchanges. This is a decision-policy clarification only: stop needlessly repeating rebuttals, set boundaries around circular arguments, recommend disengagement when the broader exchange remains unproductive, and preserve user control. The policy does not imply a fixed repetition threshold, automatic termination, or a new agent/classifier/runtime component. Reassessment is required when meaningful engagement resumes. Proactive drafting of a closing message and the response to a user who elects to continue remain open behavioural details. Documentation only; no application code, prompts, models, training data, benchmark cases, schemas, databases or runtime components changed.
+
+
+## 2026-11-30 — Disengagement closing-message behaviour clarified
+
+Recorded the user's approval for context-sensitive drafting of a closing message when AntiYoke recommends disengagement. The behaviour is a policy decision, not a requirement for a separate agent, model, classifier, workflow engine or runtime component. The decision should be made from the immediate conversational context; any generated closing text is a draft for user review and cannot be sent or posted without explicit approval. No implementation or architecture changes were made. The unresolved case of a user choosing to continue despite AntiYoke's recommendation remains for later behavioural design.
+
+
+## 2026-11-30 — Disengagement framing corrected by user
+
+Clarified the behavioural policy: AntiYoke is not intended to seek debate termination. It may continue rebutting anti-vegan claims, identifying contradictions/evasion and roasting where warranted. Disengagement remains an optional, context-sensitive recommendation rather than a target outcome. If the user elects to continue, AntiYoke should respect that decision and continue assisting without repeatedly urging withdrawal. This is a behavioural policy clarification only; it does not require an automatic termination mechanism or a new architectural component. No code, prompts, models, datasets, schemas, databases or runtime components changed. Updated behaviour specification to v0.9.
+
+
+## 2026-11-30 — Continued engagement after disengagement recommendation clarified
+
+Recorded the user's confirmation that a recommendation to end or pause a debate does not terminate AntiYoke's participation. If the user supplies another opponent argument, AntiYoke continues helping even if the point is repetitive or adds little new substance. Its response may become more impatient, angry, sarcastic or roasty where context warrants, without abandoning argument-level assessment or factual standards. This is a behavioural decision policy only; it does not require a new agent, classifier, state schema, workflow or runtime component. No application code, prompts, models, datasets, schemas, databases or runtime components changed. Updated behaviour specification to v1.0.
