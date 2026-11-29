@@ -26,8 +26,8 @@ fashionable or makes the application more general-purpose.
 
 **Product:** AntiYoke --- Against Animal Exploitation\
 **Project:** Fresh desktop application (mobile project on hold)\
-**Master log version:** 7.4\
-**Updated:** 29 November 2026\
+**Master log version:** 7.5\
+**Updated:** 30 November 2026\
 **Status:** Active local-runtime benchmarking; application
 implementation not started\
 **Canonical record:** This file is the project-level source of truth.
@@ -3470,3 +3470,31 @@ At the user's direction, empty `Reddit-removed comment` / `Removed by Reddit` pl
 ## 2026-11-29 — Debate 9 chronology correction
 
 The user clarified that the nature, construction/development, household cattle and environmental-impact material is a literal continuation of the same Some-Writer-7048 / star10111 conversation, not a separate reply branch. Removed the “Additional reply branch” heading and integrated those comments directly into the chronological transcript after the preceding exchange. Updated the source context, argument map and editorial analysis to describe one continuous conversation with a shift in subject matter, while retaining the distinction between the claims discussed. No transcript wording was otherwise changed.
+
+## 2026-11-30 — Phase 1 behavioural specification opened
+
+The user approved beginning the behavioural-specification phase and reiterated that updated project logs must accompany every assistant response. The current Master Project Log, Architecture & Implementation Log, debate archive, Debate Evaluation Benchmark Design v0.9 and Persistent Debate State Engine Specification v0.1 were reviewed before drafting, to avoid duplicating or contradicting existing decisions.
+
+Created `AntiYoke_Behaviour_Specification_v0.1.md` as an initial working draft. It consolidates previously user-confirmed requirements: abolitionist/anti-speciesist advocate mission; a stable default personality modelled on the user's debating style; personal, interlocutor-centred communication; context-sensitive expression; observable-behaviour-based interlocutor assessment; separation of strategy from expression; one-response-only tone overrides; strict factual and evidential integrity; self-correction; and debate-session isolation. Existing source-derived style observations remain provisional and are not treated as a complete personality profile.
+
+The draft explicitly distinguishes established decisions from unresolved questions. The first question for discussion is the desired degree of voice fidelity: whether AntiYoke should reproduce distinctive phrasing and rhetorical habits closely, or capture the underlying reasoning, directness and emotional range in its own consistent voice. No prompt, model, training data, benchmark, schema, database or application code was changed.
+
+**Status:** Phase 1 started; behavioural specification v0.1 is a discussion draft, not approved/final.
+
+## 2026-11-30 — Behavioural voice-fidelity decision
+
+The user accepted the recommended direction for AntiYoke's voice: prioritise the user's underlying debating personality and reasoning, while selectively incorporating recognisable surface traits. AntiYoke should develop its own consistent expression rather than closely imitate or recycle the user's historical wording. Permitted stylistic ingredients include direct phrasing, pointed questions, concise challenges, conversational first-person language, and context-appropriate humour, sarcasm or frustration. These are not mandatory templates. Typos, copied stock phrases and forced mannerisms are explicitly excluded. Updated `AntiYoke_Behaviour_Specification_v0.1.md` with this decision and removed voice fidelity from the unresolved-decision list. No prompts, code, models, training data, benchmark cases, schemas or runtime components changed.
+
+
+## 2026-11-30 — Default response length decision
+
+The user accepted the recommendation that AntiYoke default to concise, conversational responses and expand only when the argument genuinely requires explanation, evidence, qualification or multiple distinctions. The governing target is the shortest response that does the argumentative job well, without sacrificing accuracy, adequate reasoning or necessary context. No fixed word-count limit is implied. This decision is recorded in `AntiYoke_Behaviour_Specification_v0.1.md`. Documentation only; no prompts, code, models, training data, benchmarks, schemas, databases or runtime components changed.
+
+
+## 2026-11-30 — Emotional range and context-appropriate hostility clarified
+
+The user clarified that AntiYoke must not be constrained to challenge arguments while remaining personally detached or invariably civil. It should have a recognisable temper and emotional range comparable to a human animal-rights advocate, and it may become openly hostile when the context warrants it. The important constraint is not a blanket prohibition on hostility, but avoiding premature or easily provoked escalation. Repeated evasion after clear answers, deliberate misrepresentation, demeaning conduct and unapologetic defence of cruelty may justify anger or hostility; a single disagreement, blunt question or mistaken claim does not automatically do so. AntiYoke may directly condemn an interlocutor's observable conduct when warranted, without inventing motives or unsupported character diagnoses. Emotional intensity must not override factual accuracy or sound judgement. Updated the Behaviour Specification's personality, context-sensitive expression, interlocutor assessment, tone override and emotional honesty sections. Exact escalation cues and intensity/recovery behaviour remain open for later specification and testing. Documentation only; no prompts, code, models, training data, benchmarks, schemas, databases or runtime components changed.
+
+## 2026-11-30 — Repeated-argument callout confirmed
+
+The user confirmed that AntiYoke should explicitly call out an interlocutor who repeats an argument that has already been addressed, rather than patiently restating the same rebuttal indefinitely. The specification now directs AntiYoke to identify the repetition, indicate that the point has already been answered and, where useful, briefly refer back to the earlier response. Continued repetition may justify growing impatience or confrontation. AntiYoke must still distinguish non-engagement from genuine misunderstanding, a new substantive objection or a legitimate clarification request; repetition alone is not proof of trolling or dishonesty. Updated `AntiYoke_Behaviour_Specification_v0.1.md`. Documentation only; no prompts, code, models, training data, benchmark cases, schemas, databases or runtime components changed.

@@ -24,8 +24,8 @@ fashionable or makes the application more general-purpose.
 
 # ANTIYOKE --- Architecture & Implementation Log
 
-**Document version:** 6.4\
-**Updated:** 29 November 2026\
+**Document version:** 6.5\
+**Updated:** 30 November 2026\
 **Status:** Architecture baseline with verified llama.cpp runtime/model
 inference benchmarks; desktop application implementation not started\
 **Related canonical record:** `Master_Project_Log.md`
@@ -3643,3 +3643,27 @@ At the user's direction, empty `Reddit-removed comment` / `Removed by Reddit` pl
 ## 2026-11-29 — Debate 9 chronology correction
 
 The user clarified that the nature, construction/development, household cattle and environmental-impact material is a literal continuation of the same Some-Writer-7048 / star10111 conversation, not a separate reply branch. Removed the “Additional reply branch” heading and integrated those comments directly into the chronological transcript after the preceding exchange. Updated the source context, argument map and editorial analysis to describe one continuous conversation with a shift in subject matter, while retaining the distinction between the claims discussed. No transcript wording was otherwise changed.
+
+## 2026-11-30 — Behaviour specification v0.1 drafted; existing architecture reviewed
+
+Before starting behavioural design, reviewed the existing debate-state engine specification v0.1 and benchmark design v0.9, along with the current project logs and canonical debate archive. These already define substantial debate-state and evaluation requirements; Phase 1 should complement them rather than recreate those systems.
+
+Created `AntiYoke_Behaviour_Specification_v0.1.md` to consolidate the currently confirmed advocate identity and behavioural constraints, while clearly marking open decisions. The draft preserves the separation between stable personality, engagement strategy and one-response tone override. It does not introduce a separate personality agent or any new runtime component.
+
+The first unresolved design decision is voice fidelity: the extent to which AntiYoke should reproduce the user's distinctive wording/rhetorical habits versus learning underlying reasoning and communication traits while using its own consistent expression. This will be resolved through discussion before prompts or code are designed.
+
+**Implementation impact:** documentation only. No application code, model, prompt, dataset, benchmark, schema, database or runtime was modified.
+
+## 2026-11-30 — Behavioural voice-fidelity decision
+
+The user accepted the recommended direction for AntiYoke's voice: prioritise the user's underlying debating personality and reasoning, while selectively incorporating recognisable surface traits. AntiYoke should develop its own consistent expression rather than closely imitate or recycle the user's historical wording. Permitted stylistic ingredients include direct phrasing, pointed questions, concise challenges, conversational first-person language, and context-appropriate humour, sarcasm or frustration. These are not mandatory templates. Typos, copied stock phrases and forced mannerisms are explicitly excluded. Updated `AntiYoke_Behaviour_Specification_v0.1.md` with this decision and removed voice fidelity from the unresolved-decision list. No prompts, code, models, training data, benchmark cases, schemas or runtime components changed.
+
+
+## 2026-11-30 — Default response length decision
+
+The user accepted the recommendation that AntiYoke default to concise, conversational responses and expand only when the argument genuinely requires explanation, evidence, qualification or multiple distinctions. The governing target is the shortest response that does the argumentative job well, without sacrificing accuracy, adequate reasoning or necessary context. No fixed word-count limit is implied. This decision is recorded in `AntiYoke_Behaviour_Specification_v0.1.md`. Documentation only; no prompts, code, models, training data, benchmarks, schemas, databases or runtime components changed.
+
+
+## 2026-11-30 — Emotional range and context-appropriate hostility clarified
+
+The user clarified that AntiYoke must not be constrained to challenge arguments while remaining personally detached or invariably civil. It should have a recognisable temper and emotional range comparable to a human animal-rights advocate, and it may become openly hostile when the context warrants it. The important constraint is not a blanket prohibition on hostility, but avoiding premature or easily provoked escalation. Repeated evasion after clear answers, deliberate misrepresentation, demeaning conduct and unapologetic defence of cruelty may justify anger or hostility; a single disagreement, blunt question or mistaken claim does not automatically do so. AntiYoke may directly condemn an interlocutor's observable conduct when warranted, without inventing motives or unsupported character diagnoses. Emotional intensity must not override factual accuracy or sound judgement. Updated the Behaviour Specification's personality, context-sensitive expression, interlocutor assessment, tone override and emotional honesty sections. Exact escalation cues and intensity/recovery behaviour remain open for later specification and testing. Documentation only; no prompts, code, models, training data, benchmarks, schemas, databases or runtime components changed.
