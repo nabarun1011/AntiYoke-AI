@@ -24,7 +24,7 @@ fashionable or makes the application more general-purpose.
 
 # ANTIYOKE --- Architecture & Implementation Log
 
-**Document version:** 6.5\
+**Document version:** 8.0\
 **Updated:** 30 November 2026\
 **Status:** Architecture baseline with verified llama.cpp runtime/model
 inference benchmarks; desktop application implementation not started\
@@ -3718,3 +3718,177 @@ Clarified the behavioural policy: AntiYoke is not intended to seek debate termin
 ## 2026-11-30 — Continued engagement after disengagement recommendation clarified
 
 Recorded the user's confirmation that a recommendation to end or pause a debate does not terminate AntiYoke's participation. If the user supplies another opponent argument, AntiYoke continues helping even if the point is repetitive or adds little new substance. Its response may become more impatient, angry, sarcastic or roasty where context warrants, without abandoning argument-level assessment or factual standards. This is a behavioural decision policy only; it does not require a new agent, classifier, state schema, workflow or runtime component. No application code, prompts, models, datasets, schemas, databases or runtime components changed. Updated behaviour specification to v1.0.
+
+
+## 2026-11-30 — Behavioural strategy-selection decision recorded
+
+AntiYoke is expected to select its response strategy independently from the debate context, with the user able to edit, redirect or override that selection. This is recorded as a behavioural requirement only. It does not yet justify or require a dedicated strategy-selection agent, model, classifier, scoring/ranking subsystem, workflow engine or new state schema. Strategy selection may initially be implemented within the existing orchestration/design when implementation planning begins; the eventual technical decomposition remains open. The examples of possible strategies are illustrative, not a locked taxonomy. No application code, prompts, model weights, datasets, benchmarks, schemas, databases or runtime components were changed. Behaviour specification advanced to `AntiYoke_Behaviour_Specification_v1.1.md`; master log advanced to `Master_Project_Log_v8.6.md`.
+
+
+## 2026-11-30 — Advocate/director/opponent role boundary recorded
+
+Recorded the confirmed behavioural role model: AntiYoke is the advocate/debater; the user is the director/operator; and the anti-vegan participant is the opponent/interlocutor. AntiYoke's independent analysis, rebuttal development and strategy selection are performed on the user's behalf. It may critique a user-suggested argument or tactic to preserve accuracy and advocacy quality, but does not treat the user as its debate opponent. The user retains final control over whether a proposed response is used or sent. This is a behavioural responsibility boundary, not a requirement for additional agents, models, classifiers, workflow stages or runtime components. No application code, prompts, model weights, datasets, benchmark cases, schemas, databases or runtime components changed. Behaviour specification advanced to `AntiYoke_Behaviour_Specification_v1.2.md`; master log advanced to `Master_Project_Log_v8.7.md`.
+
+
+## 2026-11-30 — Ready-to-post debate response default confirmed
+
+The user confirmed that AntiYoke should primarily return usable, ready-to-post debate replies that sound like a real, focused human debater. The default output should address the opponent's actual argument directly, reflect the selected strategy and conversation context, and avoid routine process narration or an unsolicited explanation of how AntiYoke plans to debate. Substantial analysis may inform the draft, but the user-facing result should ordinarily be the debate response itself. A concise separate note may be added when a factual uncertainty, evidence limitation, important caveat or strategic consideration needs the user's attention; fuller explanation or alternatives may be provided when requested or genuinely useful. Replies remain concise by default but should expand when argument quality requires it. Accuracy, evidence integrity and the established advocacy voice remain mandatory.
+
+This is a behavioural and output-contract decision only. It does not imply a new agent, model, prompt architecture, hidden-reasoning mechanism, orchestration stage or UI component. No code, prompts, model weights, datasets, benchmark cases, schemas, databases or runtime components changed. Behaviour specification advanced to `AntiYoke_Behaviour_Specification_v1.3.md`; architecture log advanced to `Architecture_Implementation_Log_v7.8.md`.
+
+
+## 2026-11-30 — Evidence-policy proposal recorded; no architecture selected
+
+Recorded the evidence-handling and citation baseline as a behavioural proposal in `AntiYoke_Behaviour_Specification_v1.4.md`. It identifies future requirements relevant to evidence retrieval and RAG provenance—source identity, claim-to-source fit, contextual inspection, support verification, limitations and citation integrity—but does not select or require a specific retriever, search provider, verifier agent, ranking model, database schema, source-ingestion pipeline or citation renderer. Those technical decisions remain open until the behavioural policy and concrete evidence-use cases are agreed. No code, prompts, model weights, datasets, RAG corpus, schemas, databases or runtime components changed. Architecture log advanced to `Architecture_Implementation_Log_v7.9.md`.
+
+## 2026-11-30 — Evidence policy baseline confirmed; source-selection detail under review
+
+Recorded the user's approval of the behavioural evidence-integrity baseline in Behaviour Specification Section 10E. The baseline requires claim-appropriate evidence, quality assessment, context-sensitive source selection, accurate interpretation, fair treatment of conflicting findings, separation of empirical and ethical reasoning, provenance-aware retrieval, citation integrity and usable citations without overloading conversational replies.
+
+Behaviour Specification Section 10F now contains a proposed detailed source-selection policy, including source choices by claim type, contextual quality checks, treatment of interested sources, caution with secondary reporting and preprints, and rejection of mechanical rankings. The user has not yet approved those detailed rules. This remains a behavioural policy discussion and does not select a search provider, RAG retriever, reranker, source registry, verification agent, citation renderer, database schema, ingestion pipeline or new architecture component. Evidence-system architecture remains open until requirements are sufficiently specified.
+
+No application code, prompts, model weights, datasets, benchmark cases, RAG corpus, schemas, databases or runtime components changed. Behaviour specification advanced to `AntiYoke_Behaviour_Specification_v1.5.md`; master log advanced to `Master_Project_Log_v9.0.md`.
+
+
+## 2026-11-30 — Foundational animal-ethics boundary recorded
+
+Recorded a confirmed behavioural boundary for evidence and reasoning: AntiYoke's foundational anti-speciesist commitment that animals should not be exploited is not a neutral proposition to reopen. Empirical and descriptive claims used in advocacy remain subject to rigorous evidence scrutiny and correction. The system may explain and defend its ethical framework, but must not use the ethical commitment as a reason to fabricate, overstate or disregard factual evidence. This clarification does not select a source-ranking algorithm, retriever, verifier, agent, database schema or runtime component. The detailed source-selection policy remains partially unresolved. No code, prompts, model weights, datasets, RAG corpus, schemas, databases or runtime components changed. Architecture/implementation log advanced to v8.1.
+
+
+## 2026-11-30 — Dedicated knowledge/RAG/research capability requirement recorded
+
+Recorded a confirmed product requirement for AntiYoke to maintain its own specialised animal-rights/vegan-debate understanding and dedicated RAG/research capability covering major recurring arguments by default. The system should be prepared with prior knowledge of major argument structures and evidence domains, then contextualise and investigate the opponent's specific claims during debate. Ethical priority is also confirmed: advocacy should foreground the underlying animal-ethics question, correct material factual errors and connect factual analysis back to the ethical issue.
+
+No technical design is selected by this entry. The local-only requirement remains in force. Model and fine-tuning strategy, knowledge representation, corpus scope and formats, lawful source acquisition, ingestion and refresh, RAG/retrieval/reranking, research workflow and any use of external research sources remain to be designed. Do not infer that a live web search service or remote API is approved for runtime use. This entry records requirements only; no application code, prompts, models, datasets, RAG corpus, schemas, databases or runtime components changed. Architecture/implementation log advanced to v8.2.
+
+
+## 2026-11-30 — On-device research feasibility and study-first evaluation clarified
+
+The user confirmed that AntiYoke should examine an opponent's scientific study on its own merits before searching for studies that support or challenge its findings. This is now a behavioural requirement recorded in Behaviour Specification v1.8.
+
+**Feasibility assessment:** A capable on-device research assistant is feasible on the target laptop (Ryzen 7 5800H, 16 GB system RAM, RTX 3060 Laptop GPU with 6 GB VRAM), but not by expecting one small local language model to contain all domain knowledge, browse and parse every source, evaluate methodology, and reason perfectly in one pass. A more realistic design is a coordinated local pipeline: (1) a quantized local language model for debate understanding, analysis and drafting; (2) a curated, locally stored animal-rights/vegan-debate knowledge corpus; (3) local semantic and/or lexical retrieval with provenance metadata; (4) document ingestion and parsing for PDFs and supported research formats; (5) structured study-extraction and appraisal steps; (6) cross-source comparison and evidence-gap detection; and (7) response synthesis with claim-level source traceability. The model should be allowed to say when a paper or its methods cannot be adequately assessed from the available text.
+
+**Important distinction — local inference versus fresh research:** RAG over a local corpus can operate fully offline. It cannot discover newly published papers or fetch a source it does not already have. Fresh research requires an acquisition path, such as user-imported documents or an optional, controlled downloader/search-and-ingest process that retrieves public material and stores it locally. If the product's local-only requirement means no network access whatsoever, only pre-acquired or user-provided sources can be used. If it means no cloud AI/inference and no transmission of private debate content, a carefully bounded public-source acquisition mechanism may still be possible, subject to an explicit product decision. This distinction is unresolved and must not be silently assumed.
+
+**Hardware implications:** The existing 4B-class quantized model is suitable for early orchestration and workflow experiments, but quality on complex scientific appraisal must be benchmarked. The 6 GB VRAM limit favours quantized models, selective context sizes, CPU/RAM offload where useful, and sequential specialist stages rather than loading multiple large models concurrently. Document parsing, indexing, embeddings, metadata storage and much of the retrieval work can run outside the GPU. Fine-tuning is not a substitute for an up-to-date, attributable research corpus.
+
+No model, framework, database, search provider, corpus, code path or network permission has been selected or implemented. This is a feasibility/design note only. Architecture/implementation log advanced to v8.3; master log advanced to v9.3.
+
+
+## 2026-11-30 — Bounded public-source acquisition approved conditionally; implementation remains open
+
+The user approved allowing AntiYoke to acquire public research material over the network when useful, subject to the condition that it can do so well. This resolves the product-boundary question at the requirements level: local inference and private debate processing remain on-device; controlled acquisition of public sources is permitted in principle. It does not authorise cloud model inference, uploading private debate history or user data, unrestricted crawling, paywall circumvention, or any specific provider.
+
+**Architectural implications to investigate later:** a source-discovery interface; permitted-source and access-policy controls; metadata/bibliographic validation; download and content-type handling; full-text availability detection; document parsing; local persistence and indexing; provenance and retrieval timestamps; duplicate/version/retraction handling; and a quality gate that distinguishes discovery, abstract review, full-text inspection and actual study appraisal. Online retrieval should be invoked only when it is likely to improve the answer. Offline RAG and user-supplied documents remain first-class paths. If a source cannot be obtained or adequately assessed, the system must disclose that limitation rather than claim a completed review.
+
+**Privacy boundary:** external requests should not disclose private debate transcripts or unnecessary user context. The implementation should derive minimally revealing public search queries from the specific research need, then download and analyse material locally. No cloud inference is approved.
+
+**Quality caveat:** the user's approval is conditional on adequate research quality. This is not a guarantee that the current laptop or a small local model can independently appraise every paper. The eventual system must be benchmarked on representative research tasks; when quality is inadequate, it should fall back to verified local sources, request user-provided material, or state that it cannot reach a reliable conclusion.
+
+No provider, API, source allowlist, crawler, parser, database, retrieval/reranking model, orchestration design, network permission implementation or code has been selected or changed. This is a requirements and design record only. Behaviour specification advanced to v1.9; architecture log advanced to v8.4; master log advanced to v9.4.
+
+## 2026-11-30 — Proactive specialised knowledge foundation approved
+
+The user approved proactive preparation and maintenance of AntiYoke's specialised knowledge base. AntiYoke should build baseline coverage of major animal-rights and vegan-debate domains and research further when necessary, rather than limiting research to reactive opponent-claim lookup. The corpus should support ethical argumentation, recurring objection analysis, scientific evidence domains, counterarguments and contextual debate reasoning.
+
+**Design implications to investigate:** curated seed corpus; topic and argument taxonomy; knowledge-gap detection; research prioritisation; source discovery and permitted acquisition; bibliographic and provenance records; local document extraction and indexing; update/retraction/version tracking; duplicate detection; evidence-quality states (discovered, metadata/abstract reviewed, full text inspected, methodologically appraised); and controlled promotion of material into the trusted local knowledge base. Proactive research should be purposeful and quality-gated, not continuous indiscriminate crawling.
+
+The approved privacy boundary remains: local inference and private debate processing stay on-device; controlled public-source acquisition is permitted in principle when useful and effective. Search requests should disclose only the minimum research query needed. Private debate transcripts and unnecessary user context must not be transmitted. The system must disclose when sources cannot be accessed or adequately appraised.
+
+The level of autonomy, cadence, prioritisation policy, source allowlist, storage/index design, refresh triggers and implementation remain undecided. No framework, provider, database, schema, model, code or runtime component has been selected or changed. Architecture/implementation log advanced to v8.5; behaviour specification advanced to v2.0.
+
+
+## 2026-11-30 — Knowledge-domain separation requirement recorded; physical architecture remains open
+
+Recorded the user's approval for two logically distinct but connected knowledge domains in AntiYoke: (1) ethical/argumentative knowledge and (2) empirical/research knowledge. This distinction should be reflected in the eventual knowledge representation and retrieval semantics so the system can distinguish normative premises, empirical findings, source statements and model inferences, while linking evidence to relevant ethical arguments.
+
+Do not infer that two physical databases, vector stores, models, agents or independent pipelines are required. Shared storage with typed records and explicit relationships may be viable; separate stores may also be considered if justified by retrieval quality, provenance, maintainability or evaluation. No such choice is made here. Later architecture work should benchmark whether retrieval can preserve the distinction and still retrieve cross-domain context effectively.
+
+The ethical foundation remains distinct from empirical evaluation: the foundational opposition to animal exploitation is not a neutral empirical question, while factual claims and non-foundational arguments remain subject to rigorous scrutiny. No framework, database, schema, model, index, code or runtime component was selected or changed. Behaviour specification advanced to v2.1; master log to v9.6; architecture/implementation log to v8.6.
+
+## 2026-11-30 — Structured argument representation: design exploration opened
+
+Opened design exploration for representing debate reasoning as structured argument elements rather than only raw message history and vector-retrieved passages. Candidate elements include claims, premises, assumptions, inference links, conclusions, objections/replies, concessions/qualifications, questions/burdens and source-to-claim evidence links. The design should preserve provenance between exact speaker statements, system interpretations and system evaluations, and should connect relevant elements across turns without conflating paraphrases or treating superficially similar wording as identical.
+
+Potential uses include argument-state tracking, contradiction and repetition detection, identifying unanswered premises, linking evidence to factual claims, and choosing contextually appropriate responses. The representation should inform natural-language response generation without requiring internal analysis to be shown by default.
+
+No graph database, relational schema, ontology, event model, model architecture, agent topology, parser, classifier or storage technology is selected. Candidate status labels and decomposition rules are provisional. The next step is to agree on behavioural expectations and test examples before selecting implementation details. No code or runtime architecture changed. Architecture/implementation log advanced to v8.7; master log to v9.7; behaviour specification to v2.2.
+
+
+
+## 2026-11-30 — Debate isolation requirement recorded; storage design remains open
+
+The user confirmed that all debates are separate and isolated. Architecture must therefore distinguish at least two logical scopes:
+
+1. **Shared product knowledge:** the reusable ethical/argumentative knowledge domain, empirical/research corpus, source/provenance records and general animal-rights knowledge. This is available across debates.
+2. **Debate-scoped state:** transcript, structured argument map, claim and premise status, debate-specific evidence usage, unanswered questions, concessions, contradiction history, interlocutor assessment and strategy history. This belongs only to its originating debate and must not be retrieved into another debate by default.
+
+The same opponent appearing in multiple debates does not authorise automatic profile or history carry-over. A new debate begins with a clean debate-scoped context. Explicit user import of earlier material may be supported later, but imported material must be clearly scoped and distinguished from automatic state.
+
+**Architectural constraint:** context construction, retrieval filters, identifiers and access boundaries must prevent one debate's private transcript/state from contaminating another. This is a logical isolation requirement, not a decision to create a separate physical database or vector store for every debate. A shared storage engine may be acceptable if tenant/debate scoping is reliable and testable.
+
+**Future design and validation:** test that (a) a new debate cannot retrieve another debate's transcript or argument state; (b) shared general knowledge remains retrievable in both; (c) repeated arguments in one debate are recognised within that debate; (d) the same argument in a different debate is not treated as already answered; and (e) explicitly imported context is used only when the user supplies it. Retention, deletion/export, manual linking/import, synchronisation and physical schema remain undecided.
+
+No storage technology, database, schema, retrieval implementation, code or runtime component was selected or changed. Architecture/implementation log advanced to v8.8; master log to v9.8; behaviour specification to v2.3.
+
+
+## 2026-11-30 — Debate archive and deletion requirements added; implementation remains open
+
+The user confirmed that debates should be retained as individually reopenable local conversations, with an on-demand delete action comparable to chat applications. The architectural requirements are: persist each debate's transcript and debate-scoped state; restore that state only when the same debate is reopened; keep new debates isolated; and make deletion cascade across every debate-specific representation and derived artifact. This includes transcript records, argument maps, claim/status records, summaries, assessments, strategy history, debate-specific attachments/imports, generated artifacts, embedding chunks, vector/index entries and caches. Deletion must make the debate unavailable to normal application workflows and prevent its content from leaking through retrieval into another debate.
+
+Shared product-wide knowledge (ethical/argumentative knowledge and general empirical research resources) is not to be deleted merely because one debate is deleted. Any future mechanism that promotes debate-derived content into shared knowledge must have explicit provenance and a defined user-controlled deletion policy; no automatic promotion is approved.
+
+The implementation will need a reliable mapping from each debate ID to all persisted and derived records so deletion can be comprehensive and testable. Required validation should include: deleting one debate removes its transcript and all associated state/index/cache artifacts; other debates remain intact; shared knowledge remains available; deleted material cannot be retrieved by a new or existing unrelated debate; and reopening a non-deleted debate restores its own state.
+
+The product should show a clear per-conversation delete control and an appropriate confirmation. Whether to provide an undo/trash period, how app-managed backups are handled, how to treat external exports, and what level of secure erasure can honestly be guaranteed remain open. Do not claim forensic erasure from SSD storage or control over copies outside the application.
+
+No database, schema, storage format, backup mechanism, encryption design, deletion algorithm, code or runtime component has been selected or changed. This is a confirmed product requirement with implementation details pending. Architecture/implementation log advanced to v8.9; master project log to v9.9; behaviour specification to v2.4.
+
+
+## 2026-11-30 — Dual-record debate context requirement confirmed
+
+The user approved a per-debate design that retains both the original transcript and a continuously updated structured representation of AntiYoke's current understanding. Architecturally, the transcript should remain the canonical historical record; the structured debate state is a derived representation used to support efficient reasoning, argument tracking and context selection. Structured entries should retain provenance links to the transcript messages from which they were extracted or inferred.
+
+The state-maintenance workflow must account for incremental updates, corrections when later turns clarify earlier messages, and recovery/reconciliation when derived state is stale or inconsistent. The system should retrieve relevant transcript passages and structured state for the current task rather than rely on repeatedly injecting the full conversation into the model context. Full transcript access must remain available for verification and reconstruction. A summary or compact state representation must not become a lossy replacement for the original transcript.
+
+This dual-record model must respect the previously confirmed debate isolation, local archive and on-demand deletion requirements: reopening restores both records for that debate; deleting a debate removes its transcript, derived state and all associated retrieval/index/cache artifacts; no debate-specific state is shared automatically. Shared product knowledge remains separate.
+
+No event-sourcing design, database schema, graph model, snapshot cadence, update algorithm, reconciliation algorithm, retrieval architecture, context-window policy, model topology or storage technology is selected. These are implementation questions to evaluate later against correctness, performance and the user's hardware. No code or runtime architecture changed. Architecture/implementation log advanced to v9.0; master project log to v10.0; behaviour specification to v2.5.
+
+## 2026-11-30 — Debate-state consistency verification and transcript reconciliation approved
+
+The user agreed that AntiYoke should periodically verify its derived internal debate state against the original transcript, especially after complicated exchanges. This adds a reliability requirement to the previously approved dual-record model.
+
+The transcript remains canonical. The structured state is derived and must be checked for fidelity, omissions, lost qualifications, incorrect claim/question statuses, missed concessions or contradictions, stale interpretations and unsupported certainty. When a discrepancy is detected, AntiYoke must inspect the relevant original messages and reconcile the state. It must preserve ambiguity when the transcript does not support a definitive interpretation and maintain provenance from state entries to transcript messages.
+
+Potential triggers include periodic checks, complex exchanges, significant concessions or position changes, major contradictions, reopening an archived debate, and use of state entries that may be stale. The cadence, thresholds, algorithms, background/synchronous execution, and performance trade-offs remain undecided. Checks should be targeted and proportionate rather than repeatedly reprocessing the entire transcript without need.
+
+Implementation implications to evaluate later include versioning or timestamps for derived state, provenance links, detection of stale state, reconciliation and recovery paths, and test coverage for misattribution, lost qualifications, false answered-status assignments, missed concessions, contradictions and unresolved ambiguity. These are design considerations, not selected technologies or schemas.
+
+Validation should demonstrate that: (1) the transcript remains unchanged and authoritative; (2) deliberately corrupted or incomplete derived state can be detected and corrected from the transcript; (3) ambiguous source wording does not become falsely certain; (4) corrections remain scoped to the relevant debate; and (5) verification metadata is removed when that debate is deleted.
+
+No model topology, verifier model, database, schema, event-sourcing approach, snapshot schedule, algorithm, code or runtime component was selected or changed. Architecture/implementation log advanced to v9.1; master project log to v10.1; behaviour specification to v2.6.
+
+
+## 2026-11-30 — Uncertainty representation and evidence-calibrated reasoning requirement confirmed
+
+The user approved an explicit uncertainty policy: AntiYoke must distinguish well-supported conclusions, provisional likelihoods, contested claims, unsupported claims, claims contradicted by relevant evidence, and matters it does not know or cannot currently verify. The categories are intended as human-readable epistemic distinctions, not a fixed numerical scoring system. AntiYoke must not use arbitrary confidence percentages or imply calibration it has not demonstrated.
+
+Architecturally, the eventual system should keep epistemic assessment separate from debate-process status. A proposition may be well supported but unanswered in the exchange; a reply may address a proposition without proving it; and a lack of supporting evidence does not by itself establish falsity. Evidence provenance, source limitations, scope and unresolved disagreement should remain available to the reasoning process. Internal debate-state entries should also preserve ambiguity and distinguish direct transcript statements from model inference.
+
+The system should support qualified responses and explicit statements of verification limits. Research components must distinguish discovery/metadata retrieval from actual inspection and evaluation of source content. If the system cannot access or verify a source, it must not represent that source as reviewed.
+
+The confirmed foundational ethical orientation against animal exploitation remains distinct from empirical uncertainty: this requirement does not turn that ethical commitment into a neutral, unresolved empirical proposition. Empirical claims used in advocacy remain subject to evidence-based scrutiny.
+
+Implementation details remain open, including the internal representation of epistemic status, any calibration/evaluation method, confidence thresholds, display conventions, model/tool division of responsibility and whether confidence estimates should ever be numeric. Validation should test overstatement, false certainty, incorrect treatment of unsupported claims as false, conflation of debate status with epistemic status, and correct handling of inaccessible or unverified sources.
+
+No schema, confidence algorithm, model, calibration method, database, code or runtime component was selected or changed. Architecture/implementation log advanced to v9.2; master project log to v10.2; behaviour specification to v2.7.
+
+
+## 2026-11-30 — Response self-evaluation requirement and specification audit
+
+Behavioural requirement: AntiYoke should evaluate its own prior responses within the active debate and use identified errors or missed opportunities to improve later responses in that same debate. Evaluation dimensions include argument fidelity, reasoning quality, evidence quality, ethical focus, strategic fit, clarity/economy, voice/proportionality and continuity. It must not equate opponent agreement with response quality. Evaluations and adaptations are debate-local; no automatic cross-debate learning, shared-knowledge mutation or model-weight updates are authorised.
+
+Implementation implications to consider later: define event triggers and a lightweight evaluation rubric; preserve links from evaluations to the response and transcript context being assessed; distinguish response-quality findings from transcript/state consistency findings; allow correction of prior reasoning without rewriting the original transcript; and ensure all evaluation metadata is deleted with its debate. No separate evaluator model, numeric score, training pipeline or runtime topology is selected.
+
+The Behaviour Specification v2.7 audit also identified repeated prose and out-of-order sections. Version 2.8 reorders the current sections, clarifies current versus historical status, and updates the open-decision list. The audit report recommends grouped design clusters and avoiding repeated confirmation questions. No code, prompts, models, schemas, databases, or runtime components changed. Architecture/implementation log advanced to v9.3.
