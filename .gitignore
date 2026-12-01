@@ -23,4 +23,7 @@ __pycache__/
 !.env.example
 
 # Large generated model-test outputs
-logs/model-tests/
+logs/
+
+# Generated Python package metadata
+*.egg-info/
