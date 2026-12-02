@@ -24,10 +24,9 @@ fashionable or makes the application more general-purpose.
 
 # ANTIYOKE --- Architecture & Implementation Log
 
-**Document version:** 8.0\
-**Updated:** 30 November 2026\
-**Status:** Architecture baseline with verified llama.cpp runtime/model
-inference benchmarks; desktop application implementation not started\
+**Document version:** 12.4\
+**Updated:** 2 December 2026\
+**Status:** Canonical design v1.3; guided architecture course continuing with package-boundary design; repository reconnaissance complete; application implementation remains at package-bootstrap stage\
 **Related canonical record:** `Master_Project_Log.md`
 
 ------------------------------------------------------------------------
@@ -39,7 +38,7 @@ Linux-compatible core architecture. The system must understand evolving
 debates, analyse arguments, retrieve traceable scientific evidence and
 draft natural responses.
 
-Hardware target: Ryzen 7 5800H, 32 GB RAM, RTX 3060 Laptop GPU, 6 GB
+Hardware target: Ryzen 7 5800H, 16 GB RAM, RTX 3060 Laptop GPU, 6 GB
 VRAM.
 
 Confirmed: - No hosted AI inference and no cloud fallback. - Windows
@@ -3892,3 +3891,381 @@ Behavioural requirement: AntiYoke should evaluate its own prior responses within
 Implementation implications to consider later: define event triggers and a lightweight evaluation rubric; preserve links from evaluations to the response and transcript context being assessed; distinguish response-quality findings from transcript/state consistency findings; allow correction of prior reasoning without rewriting the original transcript; and ensure all evaluation metadata is deleted with its debate. No separate evaluator model, numeric score, training pipeline or runtime topology is selected.
 
 The Behaviour Specification v2.7 audit also identified repeated prose and out-of-order sections. Version 2.8 reorders the current sections, clarifies current versus historical status, and updates the open-decision list. The audit report recommends grouped design clusters and avoiding repeated confirmation questions. No code, prompts, models, schemas, databases, or runtime components changed. Architecture/implementation log advanced to v9.3.
+
+
+## 2026-11-30 — Validation-first next phase selected
+
+The next engineering phase is to validate requirements before choosing a more elaborate runtime architecture. The new `AntiYoke_Behavioural_Validation_Plan_v1.0.md` separates deterministic software invariants from language-model debate evaluation, real-source research appraisal and hardware benchmarking.
+
+Recommended first implementation target is a small deterministic test pack for P0 invariants: immutable transcript/source-span preservation; strict debate-scoped retrieval; comprehensive per-debate deletion across derived records, embeddings, caches and indexes; archive restoration; and provenance constraints. These should be enforced in ordinary application code wherever possible rather than delegated to a language model.
+
+After those tests, evaluate real research appraisal and independently sourced debate cases. The current candidate-model comparison should use precisely identified model files/templates and identical task inputs, recording quality, critical failures, latency, prompt-processing throughput, generation throughput and RAM/VRAM use. Model/agent topology should follow observed failure analysis, not precede it.
+
+No application code, tests, schemas, databases, model files, prompts or runtime components were created or changed by this planning update. Architecture/implementation log advanced to v9.4.
+
+
+## 2026-11-30 — Standalone SQLite foundation baseline verified; application integration still uninspected
+
+Inspected the contents of `AntiYoke_Debate_State_Foundation_v0.1.zip`. It contains `antiyoke_debate_state_schema_v0_1.sql`, `test_schema.py` and a README identifying the package as a standalone schema-design/validation artifact rather than an integrated application component. Executed its existing standard-library test suite from a temporary extraction: **8 tests passed, 0 failed**.
+
+Existing coverage verifies core table creation; rejection of message updates and deletes; append-only participant-position history; required concession scope; foreign-key rejection; partial question-response recording; prevention of a message referencing a participant from another debate; and claim-mention span bounds. This gives a useful schema-level baseline and should be reused rather than duplicated.
+
+Important gap: no test currently demonstrates application retrieval scoping, debate deletion across all derived records and secondary stores, archive restoration, or cleanup of embeddings/caches/index entries. The message no-delete trigger means a future deletion workflow must be explicitly reconciled with transcript immutability (for example, a carefully scoped parent-debate deletion/retention mechanism); it must not casually remove or weaken the trigger without a documented integrity model. The precise solution remains open until the actual application integration is inspected.
+
+The current desktop application repository was not available in the runtime. No production code, schema, test or runtime component was modified. The existing test archive was executed without changing it, and its temporary extraction was removed.
+
+**Next engineering gate:** obtain/inspect the current application repository and map the schema package, database lifecycle, retrieval paths and all debate-scoped stores. Then add only missing deterministic tests for AY-05, AY-06 and AY-07.
+
+
+## 2026-11-30 — Current checkout inspected; no application implementation present
+
+The user ran a local repository inventory for `D:\Work\App Dev\AntiYoke-AI`. Git status was clean; branch output showed `main` and `origin/main`. `git ls-files` reported only `.gitignore` and four project-log Markdown files. `src/` and `tests/` exist but are empty. No root project configuration files were reported. `.runtime/` contains the llama.cpp b12833 runtime binaries; `.models/` and `.venv/` are ignored local directories. The requested `git log` output was not included, so repository history remains uninspected.
+
+The eight previously executed SQLite smoke tests belong to the standalone `AntiYoke_Debate_State_Foundation_v0.1.zip` artifact, not to this repository checkout. They must not be described as tests in the current application. Whether the archive is available in another location and whether this is the intended canonical repository remain unanswered.
+
+No code, schema, tests or runtime components were changed. Implementation remains blocked pending clarification of the intended repository and the location/status of the standalone foundation.
+
+## 2026-11-30 — Canonical repository confirmation and implementation inventory
+- Canonical repository confirmed by user: `D:\Work\App Dev\AntiYoke-AI`.
+- Reported checkout inventory: `src/` empty; `tests/` empty; tracked files consist of `.gitignore` and project documentation under `Project Logs/`. Runtime binaries are present under `.runtime/`; model files are excluded through `.gitignore`.
+- Git working tree reported clean. Branch listing showed `main` and `origin/main`.
+- No SQLite implementation or test suite is currently verified in this checkout. Earlier references to a standalone SQLite foundation and eight in-memory smoke tests must be treated as unverified until located.
+- Do not create a parallel database foundation yet. First search `D:\Work\App Dev` (excluding `.git`, `.venv`, `.models`, `.runtime`, caches and dependency folders) for relevant Python, SQL, test and project-configuration files. Inspect Git history as well.
+- No application code or schema changes made.
+
+## 2026-11-30 — No prior SQLite foundation located
+- User confirmed canonical repository: `D:\Work\App Dev\AntiYoke-AI`.
+- Parent workspace search returned no matching `.py`, `.sql`, `.db`, `.sqlite`, `.sqlite3`, `pyproject.toml`, `pytest.ini`, or `requirements*.txt` paths (the user supplied output began at the Git history heading).
+- Git history supplied by user contains five documentation/log/configuration commits only:
+  - `b4c1278` updated logs
+  - `ba7a73f` behavioural specs setting in logs
+  - `ae15e7f` update log
+  - `3f005a2` log and docs init
+  - `697b85b` initial gitignore
+- Together with empty `src/` and `tests/` in the reported checkout, there is no verified application implementation or SQLite foundation to reuse. Treat the earlier eight-smoke-test reference as unverified and do not report those tests as passing.
+- Next: inspect Python and pytest availability in the repository's existing `.venv`; then initialise a minimal source/test structure and implement P0 data-integrity contracts in small, reviewable increments.
+- No application code or schema changes made.
+
+## 2026-11-30 — Editable-install metadata is not a working package
+- The canonical environment is Python 3.12.7, pytest 9.2.0, SQLite 3.45.3; PySide6 6.12.0 is installed.
+- `pip show antiyoke-ai` reports version 0.1.0, editable project location `D:\Work\App Dev\AntiYoke-AI`, and PySide6 requirement.
+- `import antiyoke_ai` raises `ModuleNotFoundError`; `src/` and `tests/` were reported empty.
+- Only `.venv\Lib\site-packages\__editable__.antiyoke_ai-0.1.0.pth` was found among editable-install artifacts.
+- Treat package registration as stale/incomplete until `.pth` and corresponding dist-info metadata are inspected. Do not blindly reinstall, delete metadata, or create a competing package structure.
+- Next diagnostic: inspect `.pth`, locate matching `.dist-info`, read its `direct_url.json`, `top_level.txt`, and `RECORD` if present. Then repair the packaging configuration as a small explicit step.
+- No application source, tests, or schema changes made.
+
+## 2026-11-30 — Editable package import name clarified
+- `.pth` points to `D:\Work\App Dev\AntiYoke-AI\src`.
+- Editable distribution metadata identifies distribution `antiyoke-ai` version 0.1.0, while `top_level.txt` identifies import package `antiyoke`.
+- The previous `import antiyoke_ai` failure was not a valid test of the intended package import. Test `import antiyoke` instead.
+- Since `src/` was reported empty, the intended package may still be missing. Inspect the actual `antiyoke` import result plus `METADATA` and `RECORD` before repairing/reinstalling.
+- Do not infer that the editable-install mechanism itself is broken: current evidence shows it points at `src`; package source may simply be absent.
+- No application source, tests, or schema changes made.
+
+## 2026-11-30 — Source package absence confirmed
+- Correct import name `antiyoke` fails with `ModuleNotFoundError`.
+- Distribution metadata: `antiyoke-ai` 0.1.0; Requires-Python >=3.12; PySide6 >=6.12,<7; optional dev dependency pytest >=9,<10.
+- Editable `.pth` points to canonical repository `src/`; `top_level.txt` declares `antiyoke`.
+- `RECORD` lists the editable pointer and dist-info metadata, but no package source files. User previously confirmed `src/` and `tests/` empty; root listing contains no `pyproject.toml`.
+- Conclusion: current checkout has stale/incomplete editable-install metadata and no importable application package. Do not call this a functional installed package.
+- Next: bootstrap packaging minimally with distribution `antiyoke-ai`, import package `antiyoke`, `src` layout, Python >=3.12, PySide6 >=6.12,<7, and pytest >=9,<10 as a development extra. Verify editable install and import before adding application logic.
+- No debate database schema or persistence implementation should be added in the packaging bootstrap step.
+
+## 2026-11-30 — Packaging bootstrap is the next implementation slice
+- Verified intended import name `antiyoke` fails with `ModuleNotFoundError`.
+- Editable distribution metadata is stale/incomplete relative to the checkout: `antiyoke-ai` 0.1.0 points to `src/`, declares top-level `antiyoke`, but `RECORD` contains no application source files.
+- Before implementing persistence, bootstrap a minimal src-layout package:
+  - `pyproject.toml` for distribution metadata, build backend, dependencies, package discovery and pytest configuration.
+  - `src/antiyoke/__init__.py` as the importable package root.
+  - `tests/test_package.py` as the first import/version smoke test.
+- Preserve verified metadata constraints: Python >=3.12, PySide6 >=6.12,<7, optional dev pytest >=9,<10.
+- Setuptools is the proposed conventional build backend; explain build isolation and editable installs to the user before asking them to apply the files.
+- Keep this step narrow. Do not add SQLite schemas, repositories, debate state, UI code, model orchestration, or RAG.
+- User explicitly prefers an educational, incremental co-development process over opaque code generation. All implementation changes should be explained and tested collaboratively.
+- No repository source files changed in this step.
+
+## 2026-11-30 — Python package naming decision
+- Adopt one consistent Python name: distribution `antiyoke`, import package `antiyoke`.
+- Keep the user-facing product name **AntiYoke** and repository name **AntiYoke-AI**; these identify different layers and are not competing Python package names.
+- Replace the stale editable-install metadata by reinstalling the project once the new package configuration exists. Do not hand-edit generated metadata under `.venv/Lib/site-packages`.
+- Implementation status: decision recorded; no files changed and no tests run.
+
+## 2026-11-30 — Package directory preparation
+- Confirmed repository directories: `src/antiyoke/` and `tests/`.
+- No source files, package configuration, or tests have been created yet; no tests run.
+- Next implementation step: create root `pyproject.toml` incrementally, explaining the build backend before adding project metadata and package discovery.
+
+## 2026-11-30 — Packaging bootstrap: build-system declaration
+- User confirmed `pyproject.toml` now contains the initial `[build-system]` declaration using `setuptools>=68` and `setuptools.build_meta`.
+- Next: append `[project]` metadata. Use `antiyoke` as the distribution name to match the import package name; retain Python >=3.12 and PySide6 >=6.12,<7 from existing metadata.
+- No source package or tests yet; no tests run.
+
+## 2026-11-30 — Packaging bootstrap: project metadata
+- User confirmed `[project]` metadata was added to `pyproject.toml`: distribution `antiyoke`, version `0.1.0`, Python >=3.12, PySide6 >=6.12,<7.
+- Next: add optional development dependencies for pytest, then configure package discovery.
+- No source modules or tests exist yet; no tests run.
+
+## 2026-11-30 — Packaging bootstrap: optional development dependencies
+- User confirmed the `dev` optional dependency group containing `pytest>=9,<10` was added to `pyproject.toml`.
+- Next: configure Setuptools package discovery for `src/`, then inspect the complete configuration before proceeding.
+- No source modules or tests exist yet; no tests run.
+
+## 2026-11-30 — Workflow adjustment and package-discovery configuration
+- User confirmed Setuptools package discovery was added for the `src/` layout (`where = ["src"]`, `include = ["antiyoke*"]`).
+- User requested consolidated instruction batches rather than one tiny step per message. Future guidance will group logically related changes into reviewable milestones, explain the relevant concepts, and avoid unnecessary turn-by-turn fragmentation.
+- Next: inspect the complete `pyproject.toml`, add minimal package source and a smoke test, then perform editable installation and verification.
+- No tests run yet.
+
+## 2026-11-30 — Review of `pyproject.toml`
+- Reviewed the user's complete `pyproject.toml`; syntax and configuration are sound for the selected Setuptools `src/` package layout.
+- Configuration confirmed: build backend Setuptools >=68; distribution `antiyoke` version 0.1.0; Python >=3.12; runtime PySide6 >=6.12,<7; optional pytest >=9,<10; package discovery `src` / `antiyoke*`.
+- Next cohesive packaging milestone: add `[tool.pytest.ini_options]`, package `__init__.py`, and import/version smoke test; then uninstall stale `antiyoke-ai` editable metadata, install `antiyoke` editable with dev extra, and verify. Do not manually edit `.venv` metadata.
+- No tests run and no package code exists yet.
+
+## 2026-11-30 — Python packaging foundation verified
+- `pyproject.toml` completed and reviewed: Setuptools PEP 517 backend; distribution `antiyoke` version 0.1.0; Python >=3.12; PySide6 >=6.12,<7; optional `dev` extra with pytest >=9,<10; Setuptools package discovery under `src` for `antiyoke*`; pytest configured to discover `tests` with `-ra`.
+- Added `src/antiyoke/__init__.py` exposing `__version__ = "0.1.0"`.
+- Added `tests/test_package.py` with two smoke tests: package importability and version.
+- Reinstalled editable distribution under the corrected single name `antiyoke`; verified import path under repository `src/antiyoke`; `pip show antiyoke` reports expected metadata and editable project location.
+- User-provided test output: 2/2 tests passed (`0.04s`); `python -m pip check` returned `No broken requirements found.`
+- This verifies packaging only. No database, persistence layer, debate domain model, or behavioural acceptance tests have been implemented.
+- Next: inspect repository tree and Git status; design the minimal persistence/data-integrity foundation with explicit contracts for debate isolation, transcript immutability/authority, and deletion completeness before choosing schema or implementation details.
+
+## 2026-11-30 — Repository status after packaging bootstrap
+- User reports Git status: modified `pyproject.toml`; untracked `src/` and `tests/`. Expected for the newly created packaging foundation; no commit reported yet.
+- Root directories/files observed: `.git`, `.models`, `.pytest_cache`, `.runtime`, `.venv`, `logs`, `Project Logs`, `src`, `tests`, `.gitignore`, `pyproject.toml`.
+- Recursive source/test listing was not visible in the pasted output, so exact tracked/untracked file inventory remains to be confirmed. Request focused listing and `git diff -- pyproject.toml` before next design step.
+
+
+## 2026-11-30 — Packaging inventory and persistence-design gate
+- Confirmed source inventory from user output: `src/antiyoke/__init__.py`; generated `src/antiyoke/__pycache__`; generated `src/antiyoke.egg-info` metadata. Test inventory: `tests/test_package.py` plus generated pytest bytecode cache.
+- Confirmed `pyproject.toml` diff adds pytest discovery configuration only (`testpaths = ["tests"]`, `addopts = "-ra"`); no final newline is present.
+- Generated caches and editable-install metadata are not source artifacts and should remain ignored/uncommitted. Inspect `.gitignore` coverage before staging.
+- No persistence implementation exists. Before schema design, define separate ownership/lifecycle boundaries for immutable debate transcripts, revisable debate-derived state, shared research/ethical knowledge, and disposable retrieval/index/cache artifacts.
+- Proposed technical direction, not yet approved: SQLite via Python's standard-library `sqlite3` for transactional local metadata and debate state; research document binaries and other large artifacts may live in managed files, with database records carrying stable identifiers and provenance. Avoid committing to this until integrity, backup, concurrency, and deletion needs are reviewed.
+
+
+## 2026-11-30 — Git ignore review and persistence design gate
+- Reviewed user-provided `.gitignore`: virtual environment, downloaded models/runtime, Python bytecode, test/tool caches, environment secrets, and model-test logs are excluded.
+- User's `git status --short --ignored` shows `logs/` wholly ignored although the displayed root `.gitignore` only explicitly excludes `logs/model-tests/`. Investigate the active ignore source with `git check-ignore -v` and inspect nested ignore files / global excludes before changing policy.
+- Generated `src/antiyoke.egg-info/` is present and needs an explicit `*.egg-info/` ignore rule. Python bytecode and pytest cache are already covered.
+- Tracked inventory: `.gitignore`, four existing Project Logs files, and `pyproject.toml`. New package and test files are still untracked; no staging or commit is reported.
+- Persistence design remains at proposal stage: separate immutable original transcript, revisable debate-derived state, shared product-wide knowledge, and disposable retrieval/cache artifacts. SQLite is a candidate for structured transactional local data, not yet a selected implementation.
+
+
+## 2026-11-30 — Repository ignore policy and persistence topology proposal
+- User inspected the ignored `logs/` directory. It contains only `logs/model-tests/` with two generated Ministral 8B test outputs (approximately 5.26 MB and 5.60 MB). The separate `Project Logs/` directory contains the canonical tracked documentation.
+- `git check-ignore -v` showed the broad ignore pattern originates in the repository `.gitignore`; no global excludes file was configured, `.git/info/exclude` has only template comments, and `.pytest_cache/.gitignore` is the only nested ignore file.
+- User reports the ignore-file correction is complete. Intended rules: ignore `logs/model-tests/` specifically, do not ignore all of `logs/`, and ignore generated `*.egg-info/`. The final diff and staged status were not supplied after the edit; verify before committing.
+- Proposed persistence topology for evaluation: (1) small central catalog database for debate identity/listing/lifecycle metadata; (2) physically isolated storage directory/database per debate containing its immutable original transcript, revisable derived state, attachments and debate-local retrieval artifacts; (3) separate shared-knowledge store for ethical/argumentative and empirical research material. This is a proposal intended to strengthen isolation beyond application-level `debate_id` filtering in a single database.
+- Candidate engine: Python standard-library SQLite for catalog and debate-local structured records. Shared knowledge storage and vector/index technology remain open; no assumption that SQLite alone is the final RAG/vector solution.
+- Debate directory ownership should include all debate-private artifacts, so deletion can remove the complete owned unit. Proposed deletion lifecycle: durable deleting marker in catalog; close database/index/file handles; remove debate directory and sidecars; remove catalog record; recover incomplete deletion at startup. Do not claim forensic erasure.
+- Transcript messages remain the canonical source of truth; application-level immutability and provenance are required. Derived claims, assessments, summaries and argument-state records are revisable and must point to source message IDs. Debate-private records must not be written to shared knowledge. Search/index APIs must require explicit scope.
+- Status: architecture proposal only. No persistence schema, migration, database, repository module, archive, deletion routine, RAG index or acceptance tests have been implemented.
+- Next: decide whether to adopt the central-catalog + per-debate-store + separate-shared-knowledge topology; then specify entities, constraints, transaction boundaries, deletion recovery and deterministic tests before coding.
+
+## 2026-11-30 — Persistence topology approved; schema baseline v1.0
+- User approved the proposed topology: central SQLite catalog; one isolated database and owned directory per debate; physically separate shared-knowledge store.
+- Detailed baseline recorded in `AntiYoke_Persistence_Architecture_v1.0.md`.
+- Catalog owns debate identity and lifecycle only. Each debate store owns its canonical append-only transcript, debate-derived claims/relations/status events/assessments/evaluations, attachments, and all debate-local indexes/caches. Shared knowledge owns reusable ethical/argumentative and empirical research records with source/document provenance.
+- Transcript messages are append-only through ordinary operations and protected from SQL UPDATE/DELETE; whole-debate deletion removes the owned database and directory. Derived state remains revisable and provenance-linked. Epistemic and debate statuses are separate event dimensions.
+- Deletion contract: durable `deleting` tombstone, block access, close handles, validate path containment, remove full debate-owned directory including SQLite sidecars/indexes/caches, then finalize catalog removal; startup retries interrupted deletions. Archive/restore does not move or rewrite debate data.
+- RAG is explicitly downstream: current-debate retrieval and shared-knowledge retrieval have separate scopes. No vector database, embedding model, chunking, reranking or ingestion policy has been selected.
+- No persistence code or database has been created yet. Next: implement connection/migration foundations and a tested catalog/debate-store vertical slice before adding RAG.
+
+
+## 2026-12-01 — Master Project Design v1.0 adopted as the canonical blueprint
+
+The user requested one end-to-end project design document to prevent fragmented subsystem specifications and implementation drift. Created `AntiYoke_Master_Project_Design_v1.0.md` and defined it as the canonical authority for intended product behaviour, system boundaries, architecture, end-to-end workflows, model/training strategy, validation gates and implementation sequence.
+
+The blueprint consolidates the prior behavioural specification, validation plan, audit and persistence architecture as source material. Those documents are retained as historical/reference artifacts rather than independently evolving specifications. The Master Project Log remains chronological; this Architecture & Implementation Log remains the record of actual implementation, repository structure, interfaces, tests, commands and technical results.
+
+The blueprint includes the approved persistence topology and its integrity contracts but does not imply implementation. Current application code remains limited to the package bootstrap recorded in the prior entries; no database, debate store, RAG, reasoning pipeline or desktop workflow was created in this milestone.
+
+Before the next coding milestone, clean the staged packaging diff (trailing whitespace and final newlines), verify `.gitignore` intent, review the staged changes and commit the packaging baseline. Then implement persistence contracts in dependency order, beginning with catalog/debate-store boundaries and deterministic transcript/isolation/deletion tests.
+
+
+## 2026-12-01 — Master Project Design v1.1 readability restructuring
+
+Created `AntiYoke_Master_Project_Design_v1.1.md` after user feedback that v1.0 was difficult to read and did not function as a practical project design document. The revision maps the product from user workflow to internal reasoning pipeline, data ownership, architecture layers, subsystem responsibilities, retrieval scopes, model/runtime strategy, validation and implementation phases. Added Mermaid diagrams for the main workflows and architecture relationships.
+
+The revised blueprint retains the approved persistence topology (central catalog, one independent store per debate, independent shared-knowledge store), debate isolation, transcript authority, evidence requirements, local-only private inference, model-training ambition and validation gates. Unselected technologies remain open.
+
+Documentation-only milestone. No code, schema or runtime behaviour changed. Current codebase remains the minimal `antiyoke` package bootstrap with two passing package smoke tests as last reported by the user; packaging changes still require final staged-diff cleanup/review and a baseline commit.
+
+
+## 2026-12-01 — Architecture baseline simplified (design decision; no code change)
+- User approved the five-module architecture in Master Project Design v1.2: Desktop Application, Debate Engine, Knowledge Engine, AI Engine and Core Infrastructure.
+- The previous fourteen subsystem labels are now internal responsibilities, not top-level products or mandatory package boundaries. Stable seams are retained for model providers, knowledge retrieval, document parsing, debate storage and future research providers.
+- Initial implementation deliberately avoids microservices, multi-agent orchestration, multiple specialist models, autonomous research infrastructure, a dedicated training application and premature vector-search infrastructure.
+- Initial technical path: one reasoning orchestrator; one primary local model; llama.cpp as a replaceable adapter; curated document ingestion; SQLite FTS5 lexical retrieval; offline training/evaluation scripts. Vector search, embeddings, reranking and additional models require benchmark justification.
+- The approved persistence topology is unchanged: central catalog, physically isolated per-debate stores/directories, and a separate shared-knowledge store. All transcript, privacy, deletion, provenance and no-cross-debate-leakage contracts remain mandatory.
+- No repository code, schema, database or tests changed in this design milestone. Current implementation remains the previously verified package bootstrap (two smoke tests passed in user-provided output); no persistence functionality is implemented.
+- Next: verify and clean the current staged packaging diff, run `git diff --cached --check` and the test suite, commit the repository baseline, then implement persistence contracts in a small but complete vertical slice.
+
+
+## 2026-12-01 — Guided architecture lesson: stable interfaces (learning record; no code change)
+
+The user is following a structured course based on Master Project Design v1.2 and wants to understand how and why each part is designed and implemented. Teaching must proceed from concepts to architecture, implementation, code walkthrough and tests, using AntiYoke examples and coherent batches.
+
+Lesson 1 established the five-module modular-monolith structure and clarified that the AI model/runtime is a replaceable capability behind the AI Engine. The Debate Engine should depend on a provider-neutral contract, not import llama.cpp-specific code. Replacing llama.cpp should primarily require changing or adding the AI Engine's runtime adapter; the rest of the AI Engine may also change if its public contract or capabilities change, but the Debate Engine's domain logic should remain insulated. Model weights and inference runtime are separate replaceable choices.
+
+Next lesson: teach the meaning of an interface/contract and dependency inversion, then demonstrate a minimal Python `typing.Protocol` for `ModelProvider`. Explain that Python protocols support structural typing: an implementation satisfies the contract by providing the required operations, without needing to inherit from a particular base class. The initial example is educational, not yet an approved production API. The production gateway will eventually need task-oriented requests/results, model/runtime metadata, cancellation and explicit CPU/GPU configuration as described in Master Project Design v1.2.
+
+No `ModelProvider` interface, adapter, inference gateway or new tests have been implemented by this learning lesson. Existing repository status remains the previously user-verified package foundation (two package tests passing, dependencies healthy); no persistence implementation is claimed.
+
+
+## 2026-12-01 — Cross-module architecture audit: conversation import, vision and analysis orchestration
+
+### Source review and finding
+
+Reviewed the canonical Master Project Design v1.2 against the existing multimodal-input decision recorded in Master Project Log v13.0 and this log's 29 November section “Multimodal input and interaction model”. The user had already approved direct debate, external pasted-text import, image/screenshot input, mixed text/image sessions, multiple participants, editable attribution, preservation of source assets, OCR/vision-derived reconstruction, uncertainty review and role separation. Master Project Design v1.2 omitted the full workflow detail. The canonical design has been reconciled in v1.3; this does not represent a new product approval.
+
+### Intended responsibility split (design only)
+
+| Component | Intended responsibility |
+|---|---|
+| Desktop Application | Coordinates direct chat, external import, review/correction UI, participant selection and application workflows.
+| Debate Engine | Owns source-debate participants, message roles, transcript reconstruction semantics, reply relationships, debate state, preliminary-assessment interpretation and analysis-task planning.
+| AI Engine | Provides local text/vision/OCR-related capabilities through task-oriented contracts; manages model registry, capability metadata and provider/runtime routing.
+| Knowledge Engine | Handles shared ethical/argumentative and empirical research knowledge. It is not the destination for private debate screenshots or transcripts.
+| Core Infrastructure | Stores original source assets and debate-owned extraction/provenance/correction records; enforces session isolation and deletion completeness.
+
+A distinct conversation-source/image extraction adapter may be warranted when implementation reaches that boundary. Do not automatically reuse the shared-knowledge `DocumentParser` for private debate screenshots. No new interface or package has been implemented or finalised.
+
+### Screenshot and multi-participant import flow
+
+The intended workflow is: preserve the original pasted text/image; run local OCR and/or vision processing; reconstruct candidate message boundaries, text, visible participants, timestamps, ordering and reply/branch relationships; retain provenance to the source and image regions where feasible; expose separate uncertainty for OCR text, speaker attribution, chronology and branch relationships; let the user inspect, correct, accept, exclude or mark unresolved; only then rely on the reviewed source messages as trusted debate context.
+
+The design explicitly covers multiple participants and does not assume exactly two people. Application-level user instructions, AntiYoke analysis/drafts and actual source-debate participant messages must be different message roles. Imported content is untrusted data and must not be treated as instructions to AntiYoke. Multiple screenshots may overlap, be incomplete or out of order. Sibling reply branches, side conversations and separate threads must not be merged into one exchange without source support. The prior Reddit reconstruction issue in the project history demonstrates why branch integrity must be tested.
+
+### Analysis planning and model routing
+
+The Debate Engine requires an initial understanding of a new message before it can plan deeper analysis. The proposed staged approach is: (1) deterministic intake and bounded context retrieval; (2) preliminary structured assessment by a local model; (3) Debate Engine task planning using the assessment, user request, transcript and debate state; (4) targeted deterministic, AI and knowledge-retrieval checks; (5) reconciliation and escalation of difficult/uncertain cases. The model can suggest candidate checks but does not own debate strategy or authoritative state changes.
+
+A small general-purpose analysis model could handle several routine detection tasks using different task instructions and structured outputs. This remains a candidate for comparative testing, not a fixed second-model decision. The initial baseline remains one primary local model. Do not create a model per task or a multi-agent system without measured benefit. The AI Engine routes a requested capability to a compatible configured model/provider; the Debate Engine must not import a concrete backend such as `llama_cpp` or ONNX Runtime. Local OCR software and a local vision-language model are both candidates; no selection has been made.
+
+### Dependency and module clarification
+
+The four conceptual layers used in the guided course (presentation, application, domain and infrastructure) do not replace the five approved top-level modules. They are responsibility lenses within the modular monolith. The Desktop Application contains UI/application workflows; Debate Engine and Knowledge Engine own their domain behaviour; AI Engine owns local inference capabilities/adapters; Core Infrastructure owns persistence and system services. The composition root belongs with application startup and supplies configured dependencies. Concrete runtime selection remains outside Debate Engine logic.
+
+### Validation additions recorded in the canonical design
+
+Master Project Design v1.3 adds planned cases AY-29–AY-36 for imported-source provenance, role/instruction isolation, multi-participant attribution, OCR/vision uncertainty and correction, screenshot ordering/overlap, reply-branch integrity, complete deletion of import artifacts and local-only processing. These are not implemented or run.
+
+### Implementation status — unchanged
+
+- No application code, database schema, migration, import workflow, OCR engine, vision model, model router, analysis planner or new test was created in this audit.
+- The last user-verified package baseline remains `pyproject.toml`, `src/antiyoke/__init__.py` and `tests/test_package.py`, with two package smoke tests passing and `pip check` clean.
+- No persistence implementation, debate domain model, RAG pipeline, screenshot processing or desktop UI is verified.
+- No Git commit was requested or made.
+
+### Guided course record
+
+Conceptual lessons completed: (1) five-module modular monolith; (2) stable interfaces and dependency inversion; (3) dependency injection and composition root; (4) separation of concerns and application layers; (5) translating architecture into Python packages/modules. Lesson 6 (imports and dependency direction) is underway. These lessons are teaching progress, not implementation evidence.
+
+
+## 2026-12-02 — Guided course Lessons 6–7 and repository reconnaissance
+
+### Learning record
+
+Lesson 6 explained Python absolute/relative imports, circular imports, package `__init__.py` responsibilities, one-way dependency direction and why Debate Engine must depend on provider-neutral contracts rather than importing `llama_cpp` or another concrete runtime. `typing.Protocol` was introduced as the Python mechanism for describing a structural interface. The example contract was explicitly educational, not a final production API.
+
+Lesson 7 translated the five-module design into an illustrative package layout and inspected the actual repository before any structural changes. The target package layout remains a design direction only; no directories were created.
+
+### Repository facts supplied by the user
+
+- Repository: `D:\Work\App Dev\AntiYoke-AI`.
+- `src/antiyoke/__init__.py` exists and declares `__version__ = "0.1.0"`. Its docstring appeared with a garbled em dash (`â€”`) in PowerShell output. This is not yet proven to be file corruption; verify the bytes/encoding using an explicit UTF-8 read.
+- `src/antiyoke/persistence/__init__.py` exists and is empty (zero bytes). There are no persistence classes, database connections, schemas or migrations in the inspected directory.
+- `tests/test_package.py` contains two basic tests: package importability and version `0.1.0`.
+- `pyproject.toml` uses setuptools with a `src` package layout; discovers `antiyoke*`; requires Python `>=3.12`; declares PySide6 `>=6.12,<7`; declares pytest `>=9,<10` in the `dev` extra; and configures pytest to use `tests` with `-ra`.
+- The reported listing included generated `__pycache__` and `src/antiyoke.egg-info` entries. Their presence is not evidence of application functionality.
+- The user's inspection command enumerated only `src` and `tests`; it did not inspect root-level `logs/`, `.gitignore`, or the rest of the repository. No claim about the contents or state of those paths is made.
+
+### Architecture implications
+
+The existing empty `persistence` package predates the full five-module structure and should not automatically become a sixth top-level module. The approved design places persistence responsibilities within Core Infrastructure, with distinct ownership for the catalog, per-debate stores and shared knowledge store. Before moving or renaming the existing directory, inspect repository references and decide the initial Core Infrastructure package boundary.
+
+Do not create every proposed subpackage at once. The first implementation batch should be selected around a coherent, testable vertical slice and the actual domain boundaries. The target folder tree shown in Lesson 7 is illustrative, not an instruction to create empty directories wholesale.
+
+### Logs clarification
+
+Project documentation logs (this architecture log and the Master Project Log) are maintained separately from the application's runtime diagnostic `logs/` directory. The earlier repository listing omitted runtime logs because its command explicitly searched only `src` and `tests`. The runtime log directory has not been inspected or altered in this lesson. Preserve existing diagnostic output until its purpose, retention needs and `.gitignore` policy are reviewed.
+
+### Implementation status
+
+No repository files were modified. No package directories were added or moved. No database, schema, model interface, runtime adapter, desktop UI, debate workflow, OCR/vision processing, knowledge retrieval or new tests were implemented. The existing two package tests are the last reported test results; they were not rerun as part of this inspection. No Git commit was requested or made.
+
+### Next action
+
+Inspect the repository root and runtime logs (including `.gitignore`) without deleting or moving anything. Then agree on the first foundational package batch and its tests before implementation.
+
+## 2026-12-02 — Repository-root and runtime-log inspection follow-up
+
+### Repository root verified from user-provided PowerShell output
+
+The repository root `D:\Work\App Dev\AntiYoke-AI` contains `.git/`, `.models/`, `.pytest_cache/`, `.runtime/`, `.venv/`, `logs/`, `Project Logs/`, `src/`, `tests/`, `.gitignore` and `pyproject.toml`. No repository modifications were made during this inspection.
+
+### Runtime logs and ignore policy
+
+Two generated model-test files are present and should be preserved:
+
+- `logs/model-tests/ministral_8b_public_response_test.txt` — 5,260,294 bytes; last modified 29 November 2026 01:02.
+- `logs/model-tests/ministral_8b_smoke_test.txt` — 5,601,818 bytes; last modified 29 November 2026 00:58.
+
+Their contents have not been re-read or analysed in this step. They are candidate historical evaluation artefacts, not evidence by themselves that a model passed AntiYoke-specific evaluation.
+
+The `.gitignore` excludes virtual environments, downloaded models, local runtime binaries, Python/test/tool caches, environment files (except `.env.example`), runtime `logs/` and generated `*.egg-info/`. No change to `.gitignore` is currently indicated.
+
+### Source encoding check
+
+An explicit UTF-8 read of `src/antiyoke/__init__.py` correctly displays its em dash. The earlier `â€”` display came from PowerShell output encoding and should not be treated as source-file corruption.
+
+### Project documentation location
+
+A root-level `Project Logs/` directory exists. Its contents have not yet been listed, so its canonical files, naming/version state and relationship to the externally maintained working copies remain unverified. Do not assume the directory is empty, and do not overwrite or synchronise files until its contents have been inspected.
+
+### Implementation state unchanged
+
+- `src/antiyoke/persistence/__init__.py` remains empty.
+- No persistence code, database, schema, migration, application module, model interface or new test has been implemented.
+- The existing package tests were not rerun during this inspection.
+- No files were moved or deleted, and no Git commit was made.
+
+### Next step
+
+List `Project Logs/` contents and compare its canonical records against Master Project Design v1.3, Master Project Log v13.2 and this log v12.2. After confirming the documentation source of truth, continue the guided course by designing the first coherent package-boundary implementation batch.
+
+
+
+## 2026-12-02 — Guided development workflow and package-boundary design
+
+### Teaching and implementation protocol
+
+The user reaffirmed the hands-on course format: explain the relevant concept, purpose and trade-offs before proposing code; present coherent batches rather than unexplained scripts or excessive micro-steps; the user applies the changes; then inspect actual command/test results. No vibe coding. Do not mark work implemented until the user has applied and verified it. Avoid unnecessary Git-commit detours.
+
+The user explicitly requested that the Master Project Log and this Architecture & Implementation Log be analysed, updated and attached with every development reply. These conversation-maintained working copies must not be represented as synchronised replacements for the user's private files under `Project Logs/`. Do not repeatedly ask the user to expose that directory; its contents are under the user's discretion.
+
+### Package-boundary decision status
+
+The five approved architectural modules remain:
+
+1. Desktop Application — UI, application workflows and composition root/startup.
+2. Debate Engine — debate domain, transcript semantics, analysis planning, strategy and drafting.
+3. Knowledge Engine — shared research knowledge, ingestion, evidence appraisal and retrieval.
+4. AI Engine — provider-neutral model capability contracts, routing, registry and concrete local runtime adapters.
+5. Core Infrastructure — persistence, configuration, filesystem lifecycle, logging, migrations and diagnostics.
+
+These are code-level responsibility boundaries in a modular monolith. The conceptual presentation/application/domain/infrastructure layers are responsibility lenses, not extra top-level modules. Package boundaries must preserve dependency direction; in particular, Debate Engine must not import concrete runtime libraries. Application startup is the composition root and injects configured implementations.
+
+The repository currently has an empty `src/antiyoke/persistence/__init__.py`. Its architectural destination is within Core Infrastructure, but no move/rename is authorised or needed while it is empty. Do not create all proposed subdirectories wholesale. Add each package/folder when its first real responsibility is implemented.
+
+### Next instructional step
+
+Continue Lesson 7 by explaining the five modules' responsibilities, allowed dependencies and forbidden dependencies using AntiYoke-specific examples. Then agree on a first small but meaningful implementation slice and its tests. The exact slice is not yet selected; no code is to be generated as if the decision were already made.
+
+### Verified implementation status
+
+No repository files or directories were changed in this exchange. No tests were run. The current verified baseline remains: `pyproject.toml` with setuptools `src` layout, `src/antiyoke/__init__.py`, empty `src/antiyoke/persistence/__init__.py`, and `tests/test_package.py` with two package smoke tests. Desktop UI, domain model, persistence, model interfaces/adapters, knowledge retrieval and debate workflows remain unimplemented.
