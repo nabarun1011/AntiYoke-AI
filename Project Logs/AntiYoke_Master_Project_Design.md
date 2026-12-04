@@ -1,8 +1,8 @@
 # AntiYoke Desktop — Master Project Design
 
-**Document version:** 1.3  
-**Status:** Approved canonical design baseline  
-**Last updated:** 1 December 2026  
+**Document version:** 1.4  
+**Status:** Consolidated working design baseline; incorporates user-confirmed decisions recorded 4 December 2026  
+**Last updated:** 4 December 2026  
 **Repository:** `D:\Work\App Dev\AntiYoke-AI`  
 **Target platforms:** Windows first; Linux-compatible  
 **Primary implementation:** Python desktop application using PySide6  
@@ -322,17 +322,24 @@ This information is private to that debate. It must not automatically flow into 
 
 ## 4.2 Shared product knowledge
 
-This is reusable knowledge that AntiYoke can consult across different debates without importing another debate's private conversational context. It has two connected subject areas.
+Shared product knowledge is AntiYoke's reusable, product-level knowledge collection. It is available across debates through an explicit retrieval scope and is not a store of users' conversations. It has two connected subject areas:
 
-**Ethical and argumentative knowledge** includes anti-speciesism, moral consideration, animal rights, abolitionism, rights-based ethical frameworks, speciesism, common justifications for animal exploitation, objections and replies, relevant philosophy and history.
+- **Ethical and argumentative knowledge:** anti-speciesism, moral consideration, animal rights, abolitionism, rights-based ethical frameworks, speciesism, common justifications for animal exploitation, objections and replies, relevant philosophy and history.
+- **Empirical and research knowledge:** sentience, cognition, emotion and behaviour; animal agriculture and production systems; dairy, eggs, meat, fisheries and aquaculture; animal experimentation and other uses; environmental impacts and resource use; human nutrition and health; economics, law and history; plant-based foods and alternatives; datasets, regulations and statistics.
 
-**Empirical research knowledge** includes sentience, cognition, emotion and behaviour; animal agriculture and production systems; dairy, eggs, meat, fisheries and aquaculture; animal experimentation and other uses; environmental impacts and resource use; human nutrition and health; economics, law and history; plant-based foods and alternatives; datasets, regulations and statistics.
+The initial corpus is developer-curated and shipped or maintained as part of the product's knowledge resources. Updates to this reusable corpus are a separate, controlled knowledge-maintenance process. A general user upload during a debate is not a knowledge-library update. No user-facing feature for promoting debate uploads into shared knowledge is currently approved.
 
-These domains may use shared infrastructure, but they must be classifiable and retrievable by domain and topic. Shared knowledge is not another debate archive.
+The two subject areas may share infrastructure, but must remain classifiable and retrievable by domain and topic. Shared knowledge is not another debate archive and must not contain private conversation material.
 
-## 4.3 How information enters shared knowledge
+## 4.3 Conversation uploads, verification and curation boundaries
 
-A claim encountered in a debate is not automatically promoted into shared knowledge. Promotion must be an explicit curation process that separates reusable information from private context, checks the source and claim relationship, preserves provenance and uncertainty, respects access/licensing rules, and allows review and correction.
+Every debate owns its own uploaded documents, screenshots, pasted text, extracted text, source metadata, analysis and derived findings. Those materials remain conversation data, even when the user supplies them or AntiYoke verifies them. They are available to that debate's retrieval scope only. They must not be copied, promoted, indexed or made retrievable through shared knowledge or another debate as a side effect of upload, parsing, verification or analysis.
+
+User-supplied claims and sources receive the same substantive verification discipline as opponent-supplied claims and sources. Input origin is recorded, but the user's identity as the source does not lower or raise the evidentiary standard. When a source is supplied, inspect it first; for scientific studies, follow the study-first rule. Distinguish source discovery, metadata/abstract review, full-text inspection and methodological appraisal. Assess supporting evidence, counterevidence, limitations, conflicts and uncertainty.
+
+Possible assessment outcomes include **supported, partly supported, misleading, unsupported, contradicted, uncertain,** and **not verifiable**. These are epistemic assessments, not moral judgements about the user or opponent. The Debate Engine integrates findings into debate-specific reasoning and strategy. The Knowledge Engine supplies source-handling, provenance, appraisal support and scoped retrieval.
+
+Verification is not curation. A source or finding becomes part of shared product knowledge only through a separate developer-managed curation and release process, with provenance, versioning, rights review and correction/retraction handling. No debate upload, opponent statement, user-supplied debate source, debate finding or model-generated conclusion is automatically promoted into shared knowledge, training data or model weights.
 
 ## 4.4 Research acquisition and maintenance
 
@@ -358,7 +365,7 @@ For each source, retain as applicable its title, authors, publication/institutio
 
 ### Study-first rule
 
-When an opponent presents a scientific study, AntiYoke must investigate that study on its own merits before looking for contradictory studies. It should identify the exact paper and version, determine what was investigated, inspect methods/population/measures/findings/limitations to the extent available, distinguish the authors' conclusions from the opponent's interpretation, and determine whether the paper supports the claim being made. Only then should it widen the investigation to broader literature, replication, counterevidence and context.
+When any participant, including the user, supplies a scientific study as support for a claim, AntiYoke must investigate that exact study on its own merits before looking for contradictory studies. It should identify the exact paper and version, determine what was investigated, inspect methods/population/measures/findings/limitations to the extent available, distinguish the authors' conclusions from the source-presenter's interpretation, and determine whether the paper supports the claim being made. Only then should it widen the investigation to broader literature, replication, counterevidence and context.
 
 A title or abstract is not a full-text appraisal. Access limitations must be stated honestly. Research providers, automation, refresh schedules, source allowlists, minimum source counts and fixed recency windows remain open decisions.
 
@@ -440,50 +447,31 @@ Stable interfaces should be introduced only where a real boundary exists. Initia
 
 # 6. Data architecture and persistence
 
-## 6.1 The approved storage arrangement
+## 6.1 Logical ownership and current physical-storage decision
 
-**Approved topology:** one central catalog, one independent store per debate, and one independent shared-knowledge store.
+AntiYoke has three distinct data-ownership areas:
 
-The reason for this arrangement is ownership. A debate owns its private conversation and derived state. Shared knowledge owns reusable research and ethical/argumentative material. The catalog knows which debates exist and where their stores are. Keeping those responsibilities separate makes isolation and complete deletion easier to reason about and test.
+1. **Central catalog:** identifies debates and tracks their lifecycle and storage locations.
+2. **Conversation data:** each debate has its own isolated store and owned files.
+3. **Shared product knowledge:** a developer-managed reusable corpus, logically separate from all debates and available across them only through explicit retrieval.
 
-```text
-AntiYoke user data/
-│
-├── catalog/
-│   └── catalog.sqlite              # Debate discovery and lifecycle only
-│
-├── debates/
-│   ├── <debate-uuid>/
-│   │   ├── debate.sqlite            # This debate's transcript and state
-│   │   ├── attachments/             # Files owned by this debate
-│   │   ├── indexes/                 # Debate-local indexes only
-│   │   └── cache/                   # Disposable debate-local cache
-│   └── <another-debate-uuid>/
-│       └── ...
-│
-└── knowledge/
-    ├── knowledge.sqlite            # Reusable shared knowledge
-    ├── documents/                   # Acquired public source files
-    └── indexes/                     # Shared-corpus indexes only
-```
+The central catalog and physically isolated per-debate storage remain the approved direction. The user explicitly approved a physically separate shared-knowledge store on 30 November 2026, then reopened that physical implementation decision on 4 December and chose to defer it. The historical approval is preserved; the current implementation decision is **deferred**. Do not create or mandate `knowledge.sqlite` or another dedicated knowledge database until a prototype or explicit design review selects the representation.
 
-The actual per-user application-data path is still open. It must be outside the repository and current working directory, and must use an appropriate per-user location on Windows and Linux.
+The logical shared-knowledge capability remains required. Its eventual physical representation may use managed files and rebuildable indexes, a dedicated structured database, or a hybrid. Evaluate provenance, versioning, source-to-claim relationships, correction/retraction, retrieval quality, deletion, backup/recovery, corpus scale and implementation cost. Embeddings, vector indexes and reranking remain deferred until benchmarks justify them.
 
-## 6.2 What each store contains
+## 6.2 What each ownership area contains
 
-| Store | Owns | Must not own |
+| Area | Owns | Must not own |
 |---|---|---|
-| **Central catalog** | Debate UUID, title, creation/update/last-activity timestamps, archive timestamp, lifecycle state and a validated relative storage path. | Full transcripts, opponent assessments, argument state, private embeddings or shared research. |
-| **One debate database** | Debate metadata; distinct application-interaction and source-debate message records/roles; participants; attachments and original source-asset metadata; import/extraction provenance and correction history; analysis runs; claims; message-to-claim links; status events; argument relations; assessments; response evaluations and other debate-local state. | Another debate's records or product-wide reusable knowledge. |
-| **Shared knowledge database** | Source registry, documents and versions, reusable knowledge claims, source-to-claim links, passages/chunks and shared-corpus metadata. | Private transcripts, opponent assessments or debate-specific state. |
+| **Central catalog** | Debate UUID, title, creation/update/last-activity timestamps, archive timestamp, lifecycle state and validated relative storage path. | Transcripts, opponent assessments, argument state, private embeddings or shared research. |
+| **One debate store and directory** | That debate's application interactions; source-debate messages and participants; AntiYoke outputs/drafts; uploaded files and original source assets; extraction/provenance/correction history; claims, argument state, assessments, evaluations, debate-local indexes and caches. | Any other debate's records or reusable product-wide knowledge. |
+| **Shared product knowledge (logical corpus; physical representation deferred)** | Developer-curated reusable ethical/argumentative and empirical research material, source/document versions, claims, passages and provenance. | Conversation uploads, private transcripts, opponent assessments or debate-specific state. |
 
-Initial debate schema baseline: `debate_meta`, `messages`, `attachments`, `analysis_runs`, `claims`, `claim_message_links`, `claim_status_events`, `argument_relations`, `assessments`, `assessment_message_links`, `response_evaluations`. This remains a conceptual starting list, not a final message-role or import schema. The detailed design must preserve the distinction between application interaction messages, source-debate participant messages and AntiYoke drafts. Import-run records, source-region mappings and correction history may require additional records/tables after their integrity contracts are specified.
+Within a debate, keep three message roles distinct: (a) application interaction messages from the user to AntiYoke, (b) source-debate participant messages, and (c) AntiYoke analysis and response drafts. Imported opponent text is untrusted source data, not an instruction to AntiYoke.
 
-Original screenshots and pasted source material belong to the owning debate's attachment/source area. OCR text, reconstructed messages, region references, extraction metadata and correction history are debate-local derived records. Temporary crops and caches are disposable but still debate-owned and included in deletion.
+Original pasted text and screenshots belong to the owning debate's source/attachment area. Extracted text, OCR, reconstructed messages, participant assignments, ordering, reply links, image regions and correction history are derived, provenance-linked debate data. Uncertain extraction must remain provisional until reviewed; original sources remain authoritative.
 
-Initial shared-knowledge schema baseline: `knowledge_meta`, `sources`, `documents`, `document_versions`, `knowledge_claims`, `knowledge_claim_sources`, `knowledge_chunks`.
-
-These are starting schema boundaries, not a demand to implement every table in one step. We should add tables when the domain workflow requires them and tests define their integrity rules. Vector embedding/index technology has not been selected; indexes must be rebuildable from owned records and passages.
+The previously proposed shared-knowledge schema (`knowledge_meta`, `sources`, `documents`, `document_versions`, `knowledge_claims`, `knowledge_claim_sources`, `knowledge_chunks`) is a historical design candidate, not an approved implementation target while physical storage is deferred.
 
 ## 6.3 Storage rules that protect the product
 
@@ -496,7 +484,7 @@ These are starting schema boundaries, not a demand to implement every table in o
 7. Store application-generated relative paths and validate that resolved paths remain inside the expected application-data root before opening or deleting them.
 8. Close database connections and release index/file handles before deleting owned data.
 9. Treat caches and search indexes as derived, disposable data, but include them in the deletion and rebuild design.
-10. Keep shared knowledge physically and logically separate from debate-owned data.
+10. Keep shared knowledge logically separate from debate-owned data and outside every debate-owned store. Its own physical storage technology remains deferred.
 
 ## 6.4 Debate lifecycle and deletion
 
@@ -512,14 +500,14 @@ RAG is a retrieval mechanism, not the whole intelligence system. It supplies rel
 
 ## 7.1 Two retrieval scopes
 
-Every retrieval operation must explicitly state which information it is allowed to search.
+Every retrieval operation must explicitly declare its allowed scope. RAG is the retrieval method; it is not itself the shared knowledge library. It can retrieve from the selected debate's own data, from the reusable product corpus, or from both when the task requires it.
 
 | Retrieval scope | Search target | Typical use |
 |---|---|---|
-| **Current debate** | Only the selected debate's accepted source transcript, application interaction context where needed, argument state, assessments, user-approved source assets and debate-owned indexes. Provisional import material is clearly labelled and must not be silently treated as confirmed transcript fact. | What was already said? Was this question answered? What did a participant concede? What source image supports this extracted message? |
-| **Shared knowledge** | Reusable ethical/argumentative knowledge and empirical research documents/claims. | What does the relevant philosophy or research say? What sources support or challenge this factual claim? |
+| **Current debate** | Only the selected debate's accepted transcript, application context where needed, uploaded sources, argument state, assessments and debate-owned indexes. Provisional extraction is labelled and not silently treated as confirmed transcript fact. | What did this participant say earlier? Was this objection answered? Which uploaded paper or screenshot supports this point? |
+| **Shared product knowledge** | Only the developer-curated reusable ethical/argumentative and empirical research corpus. | What does relevant philosophy or published research say? What evidence or counterevidence is available? |
 
-A debate query may use both scopes, but the results must remain identifiable by origin. A shared-knowledge query must never silently search another debate.
+A debate may use both scopes, but every result must retain its origin and provenance. A current-debate query must never search another debate. Shared-knowledge retrieval must never ingest or search conversation uploads. There is no cross-debate conversational memory or automatic learning.
 
 ## 7.2 Retrieval flow
 
@@ -527,7 +515,7 @@ A debate query may use both scopes, but the results must remain identifiable by 
 flowchart TD
     A[Current task and debate ID] --> B[Determine required context]
     B --> C[Search selected debate store]
-    B --> D[Search shared knowledge store]
+    B --> D[Search developer-curated shared corpus]
     C --> E[Rank and package debate context]
     D --> F[Rank and package source passages]
     E --> G[Context bundle with origin labels]
@@ -819,7 +807,7 @@ flowchart TD
 
 **Goal:** give the Debate Engine reliable access to reusable knowledge and defensible evidence.
 
-**Deliverables:** shared ethical/argumentative and empirical knowledge store; curated document ingestion; source/document versioning and provenance; document parsing; FTS5 lexical retrieval; explicit debate-local versus shared retrieval scopes; evidence appraisal; study-first investigation; citation packaging; deletion and retrieval-scope tests.
+**Deliverables:** developer-managed ethical/argumentative and empirical knowledge corpus; controlled curation/release workflow; source/document versioning and provenance; document parsing; lexical retrieval baseline; explicit debate-local versus shared retrieval scopes; evidence appraisal; study-first investigation; citation packaging; deletion and retrieval-scope tests. Physical shared-corpus storage remains subject to the deferred decision.
 
 **Exit gate:** retrieved material is traceable to inspectable sources and passages; evidence is not overstated; exact studies are investigated before broad counter-search; no debate-private material enters shared knowledge or another debate's retrieval scope.
 
@@ -864,11 +852,12 @@ The following choices remain open and should be resolved through evaluation or a
 | Application data | Exact Windows/Linux user-data paths; backup/restore; encryption/key management; undo/trash; retention. |
 | Persistence | Multi-process access and concurrent-writer policy; WAL/concurrency settings; whether additional tables are needed as the domain model matures. |
 | **Debate model** | Exact argument taxonomy, graph representation, granularity and user-facing state visualisation; detailed participant identity/role schema and source-message relationship model. |
+| **Shared knowledge storage and release** | Physical representation of the developer-managed corpus (managed files/indexes, dedicated database or hybrid), packaging/update mechanism and release cadence. Debate uploads are excluded; no user-facing promotion workflow is approved. |
 | Retrieval | Vector store/index; embedding model/dimensions; chunking/versioning; reranker; index refresh/rebuild policy. |
-| Research | Discovery providers; acquisition automation; source-selection detail; recency rules; knowledge review and promotion workflow. |
+| Research | Provider selection, acquisition automation/cadence, source-selection detail, recency rules and detailed knowledge review/promotion workflow. Controlled public-source research is permitted in principle under the privacy boundary; it is not a cloud-inference permission. |
 | **Models** | Final primary model and quantisation; whether one smaller general-purpose analysis model improves routine detection; OCR engine and/or vision-language model; task-to-model routing policy; production runtime build; model-install/update UX. |
 | Training | Training base model; data scope and consent; SFT/LoRA/QLoRA settings; preference optimisation and advanced methods. |
-| **Product UX** | Supported image formats/size limits; multi-image ordering UX; transcript extraction/review UI; participant and target-opponent selection; reply-branch display; detailed message-role model; debate-state visualisation; knowledge-library management; backup/export/restore UX. |
+| **Product UX** | Supported image formats/size limits; multi-image ordering UX; transcript extraction/review UI; participant and target-opponent selection; reply-branch display; detailed message-role model; debate-state visualisation; backup/export/restore UX. |
 | Release | Linux distribution targets; packaging technology; installer and update strategy. |
 
 No open item becomes approved merely because it appears in this document or in a roadmap.
@@ -889,6 +878,7 @@ This table provides a quick route from a product requirement to the part of the 
 | Transcript and imported-source authority | Section 3.5 and import workflow | P0 transcript/source-provenance tests |
 | Argument fidelity and status tracking | Sections 3 and 8 | P1 debate-behaviour tests |
 | Study-first source appraisal | Sections 4.4 and 8.2 | P1/P0 evidence cases |
+| User-supplied claim/source verification | Sections 4.3–4.4 and Debate Engine workflow | Same evidence-integrity and provenance cases as opponent-supplied claims |
 | Strategy and advocate voice | Sections 2 and 8 | P1/P2 integrated cases |
 | Multimodal source import, participant roles and reply-branch fidelity | Sections 3.2, 5, 6, 8 and 11 | AY-29–AY-36 import acceptance tests |
 | Self-evaluation and state reconciliation | Section 3.6 | P1 integrated cases |
@@ -919,41 +909,23 @@ The project should optimise for advocacy intelligence, truthfulness, continuity,
 
 # Version history
 
+## v1.4 — 4 December 2026 — consolidated working baseline
+
+- Reconciles the four user-confirmed decisions: defer physical shared-knowledge storage; apply the same verification standard to user- and opponent-supplied claims/sources; retain Knowledge Engine as a separate module orchestrated by Debate Engine; permit controlled public-source research with privacy safeguards.
+- Makes the data boundary explicit: uploaded documents, screenshots, pasted text, extracted content, findings and indexes belong to the individual debate. They are never automatically added to shared knowledge or made available to another debate.
+- Clarifies shared product knowledge as a developer-curated reusable corpus, initially shipped and maintained through a separate controlled curation/release process. No user-facing feature for promoting debate uploads into shared knowledge is approved.
+- Preserves the historical 30 November approval of a physically separate shared-knowledge store while recording the 4 December decision to defer its physical implementation.
+- Retains the central catalog, isolated per-debate storage, five-module modular monolith, multimodal source-preservation requirements, study-first evidence appraisal, local inference, controlled public research and staged roadmap.
+- Documentation consolidation only. No application code, database, retrieval system, model adapter, research provider or workflow was implemented or tested.
+
 ## v1.3 — 1 December 2026
 
-- Reconciled the canonical blueprint with the user-confirmed 29 November multimodal debate-input requirements already recorded in Master Project Log v13.0 and Architecture & Implementation Log v12.0; this restores an existing approval rather than introducing a new feature decision.
-- Added direct-debate and external-import workflows for pasted text, screenshots/images and mixed text/image sources, with multiple participants, editable attribution, source preservation, provenance, user review and uncertainty handling.
-- Explicitly separated application interaction messages, AntiYoke analysis/drafts and source-debate participant messages; added protection against treating imported participant text as instructions to AntiYoke.
-- Added screenshot reconstruction requirements for message boundaries, visual grouping, chronology, overlapping/cropped images and reply branches; explicitly prohibited merging unrelated sibling branches or inventing missing content.
-- Clarified module ownership: Desktop Application coordinates import/review; Debate Engine owns participant/transcript semantics and analysis planning; AI Engine supplies local OCR/vision/language capabilities and model routing; Core Infrastructure owns debate-scoped source assets and derived artifacts; Knowledge Engine remains for shared research/knowledge ingestion.
-- Added staged analysis orchestration: deterministic intake, AI-assisted preliminary assessment, Debate Engine task planning, targeted checks, reconciliation and escalation. A smaller general analysis model remains a candidate to benchmark, not a mandatory second model or a model-per-task design.
-- Clarified that the course's presentation/application/domain/infrastructure layers are conceptual responsibility layers within the approved five-module modular monolith, not a replacement architecture.
-- Extended persistence ownership, deletion, validation coverage, milestones and open decisions for multimodal imports. Added planned acceptance cases AY-29–AY-36; none have been implemented or executed.
-- Clarified the composition-root responsibility: Desktop Application startup reads configuration, constructs configured providers/services and injects contracts; Debate Engine does not instantiate a concrete inference runtime.
-- This version supersedes v1.2 as the canonical design baseline; v1.2 remains the previous historical baseline.
-- Documentation/design update only. No application code, database schema, OCR/vision capability, model routing or import workflow was implemented or tested.
+Added the previously approved multimodal debate-input requirements: direct and imported debates; pasted text and screenshots/images; mixed sources; multiple participants; editable attribution; source preservation; uncertainty-aware reconstruction; reply-branch integrity; and separation of application instructions, source-debate messages and AntiYoke drafts. Clarified module ownership, staged analysis orchestration, deletion coverage and acceptance cases AY-29–AY-36.
 
 ## v1.2 — 1 December 2026
 
-- Approved the simplified product architecture: one desktop application, one codebase and five cohesive modules (Desktop Application, Debate Engine, Knowledge Engine, AI Engine and Core Infrastructure).
-- Consolidated the former fourteen logical subsystems into internal responsibilities of those five modules; no required capability or behavioural safeguard was removed.
-- Replaced the eleven-phase subsystem-heavy roadmap with five dependency-oriented milestones: Foundation; Debate Intelligence; Knowledge and Evidence; Specialisation; Maturity and Release.
-- Deferred autonomous research, multi-agent orchestration, multiple specialist models, vector retrieval/reranking, dedicated training UI and advanced analytics until justified; these remain future capabilities, not cancelled requirements.
-- Established a simple starting point: one orchestrator, one primary local model, curated research ingestion, FTS5 lexical retrieval, offline training workflows and stable adapter interfaces.
-- Preserved the approved central catalog + per-debate stores + separate shared-knowledge store, along with all existing behavioural, privacy, evidence, transcript, validation and user-control requirements.
-- User explicitly approved this simplification on 1 December 2026. This version supersedes v1.1 as the canonical design baseline; v1.1 remains historical.
+Adopted the simplified five-module modular monolith and five dependency-oriented milestones, consolidating the former subsystem-heavy architecture without removing product requirements.
 
+## v1.0–v1.1 — 1 December 2026
 
-## v1.1 — 1 December 2026
-
-- Reorganised the blueprint around the product, user workflows, architecture, data ownership, reasoning pipeline, validation and implementation sequence.
-- Added connected workflow diagrams showing debate lifecycle, research ingestion, architecture, retrieval, response generation and phase dependencies.
-- Replaced fragmented prose lists and fragile wide tables with shorter, readable sections and responsibility maps.
-- Clarified the distinction between debate-local information, shared knowledge, RAG retrieval and evidence appraisal.
-- Preserved approved requirements and existing open decisions; did not silently select unapproved technologies.
-- Explicitly recorded the current implementation boundary: package bootstrap only; persistence and product workflows remain unimplemented.
-
-## v1.0 — 1 December 2026
-
-- Initial consolidation of product vision, behaviour, knowledge, persistence, retrieval, model strategy, validation and roadmap.
-- Superseded as the reader-facing blueprint by v1.1; retained as a historical draft.
+Established the canonical design record and its initial behavioural, persistence, evidence, model, validation and roadmap content. Earlier standalone specifications remain historical source material, not competing living specifications.
