@@ -1,589 +1,235 @@
-# CORE GOAL --- GOVERNING PROJECT PRINCIPLE
+# AntiYoke — Architecture & Implementation Log
 
-**AntiYoke exists to build a specialised AI whose primary intelligence
-is dedicated to understanding, defending, and advocating for animals
-through vegan and animal-rights debate.**
+**Version:** 13.3  
+**Updated:** 4 December 2026 — semantic clean pass 2  
+**Status:** Current technical snapshot and material technical history.  
+**Canonical design:** `AntiYoke_Master_Project_Design_v1.6.md`  
+**Repository:** `D:\Work\App Dev\AntiYoke-AI`
 
-AntiYoke is not a general-purpose chatbot with a vegan persona, a
-collection of vegan prompts, or a thin interface around a general
-assistant. Its intelligence, architecture, model choices, training
-strategy, evidence systems, debate workflows, evaluation criteria, and
-user experience must be deliberately developed around effective,
-truthful, rigorous and persuasive animal advocacy.
+## Current technical snapshot — 4 December 2026 (semantic clean pass 2)
 
-Every significant product or technical decision must be tested against
-this question:
+## Authoritative implementation snapshot — 4 December 2026, 16:16 IST
 
-**Does this make AntiYoke better at understanding debates, reasoning
-about animal exploitation, using reliable evidence, and advocating
-effectively for animals?**
+This snapshot supersedes earlier historical “next step” and status statements below wherever they conflict. Historical entries remain only where they preserve durable decision rationale, verified technical findings, reproducible experiments, constraints or lessons; duplicated/stale instructions are not current guidance. No new repository inspection or test execution occurred during this documentation-only update, so the implementation baseline below is the latest previously reported state, not a fresh verification.
 
-If a feature, model, dependency or complexity does not materially
-advance that mission, it should not be prioritised merely because it is
-fashionable or makes the application more general-purpose.
+### Repository baseline (last reported)
 
-# ANTIYOKE --- Architecture & Implementation Log
+- Root: `D:\Work\App Dev\AntiYoke-AI`.
+- `pyproject.toml`: setuptools `src` layout, Python >=3.12, PySide6 >=6.12,<7, pytest >=9,<10 development extra.
+- `src/antiyoke/__init__.py`: package initializer/version 0.1.0.
+- `src/antiyoke/persistence/__init__.py`: empty placeholder; no persistence implementation. Do not treat its existence as a designed or implemented persistence layer.
+- `tests/test_package.py`: two package smoke tests; previously reported passing, not rerun in this update.
+- `.models/`, `.runtime/`, `.venv/`, logs and Project Logs were present in the last inventory.
 
-**Document version:** 12.6\
-**Updated:** 4 December 2026\
-**Status:** Proposed design v1.4 under user review; v1.3 remains approved baseline; guided architecture course continuing with package-boundary design; repository reconnaissance complete; application implementation remains at package-bootstrap stage\
-**Related canonical record:** `Master_Project_Log.md`
+### Implemented versus not implemented
 
-------------------------------------------------------------------------
+| Capability | Current evidence-based status |
+|---|---|
+| Python package/bootstrap | Implemented; prior smoke-test pass reported |
+| PySide6 desktop shell | Not implemented |
+| Debate domain/lifecycle | Not implemented |
+| Catalog, debate database, schema and migrations | Not implemented |
+| Transcript/source-asset persistence and deletion | Not implemented |
+| Model-provider gateway integrated into app | Not implemented |
+| llama.cpp adapter integrated into app | Not implemented; standalone runtime experiments only |
+| OCR/vision and screenshot reconstruction | Not implemented |
+| Argument state, strategy and response workflow | Not implemented |
+| Knowledge Engine/shared corpus/RAG/research provider | Not implemented |
+| Benchmark harness and fine-tuning pipeline | Not implemented |
+| Windows/Linux packaging | Not implemented |
 
-## 1. Architecture goals and confirmed constraints
+### Current technical direction
 
-Build a local-only, single-user Windows desktop application first, with
-Linux-compatible core architecture. The system must understand evolving
-debates, analyse arguments, retrieve traceable scientific evidence and
-draft natural responses.
+- Retain the five-module modular monolith and provider-neutral interfaces.
+- Begin with a minimal application shell and debate lifecycle; implement persistence only to the extent required by that vertical slice.
+- Preserve original transcript/source material separately from revisable model-derived state.
+- Design debate ownership and deletion before adding indexes, OCR derivatives or retrieval artifacts.
+- Do not implement a physical shared-knowledge database until the storage decision is revisited after a small prototype.
+- Do not add embeddings/vector DB/reranking, multi-agent orchestration or fine-tuning before a measured need and evaluation baseline.
+- Add packages/folders only when a real implementation responsibility first exists.
 
-Hardware target: Ryzen 7 5800H, 16 GB RAM, RTX 3060 Laptop GPU, 6 GB
-VRAM.
+### Current next technical slice
 
-Confirmed: - No hosted AI inference and no cloud fallback. - Windows
-first; Linux-compatible core. - Balanced performance with reasoning
-quality prioritised. - Mobile app remains on hold.
+Planned, not yet implemented: **Slice 1A — minimal PySide6 application shell**. First inspect current Git status, current tree and test result. Then agree on entry-point/window responsibilities and startup/shutdown behaviour, implement a minimal shell, and verify startup plus existing package tests. Do not combine this with database schemas or debate intelligence.
 
-## 2. Architectural style
+## 1. Purpose and status vocabulary
 
-**Recommendation: modular monolith.**
+This log records actual repository structure, technical decisions, interfaces, schemas, commands, tests, benchmark observations and implementation issues. It does not duplicate the full product specification.
 
-Use one desktop application with clear internal packages and explicit
-interfaces. Avoid microservices, distributed queues, external databases
-and multiple local servers unless actual measurements later justify
-them.
+- **Designed:** architecture or contract is specified but not coded.
+- **Implemented:** code/configuration exists in the current repository.
+- **Tested:** a stated test was executed.
+- **Verified:** user/tool output establishes the stated result under the recorded conditions.
+- **Candidate/open:** not selected for production.
 
-Run model inference as a managed child process initially. This isolates
-native runtime failures and keeps the Qt UI responsive. Communicate
-through a loopback-only local API with an ephemeral or controlled port.
-Bind only to `127.0.0.1`; do not expose the inference server to the LAN.
+A passing package smoke test does not establish that product functionality exists.
 
-### Layers
+## 2. Architectural baseline
 
-1.  Presentation: PySide6 views, widgets and UI state.
-2.  Application: use cases and workflow orchestration.
-3.  Domain: debates, participants, messages, claims, argument relations,
-    evidence, strategy and response drafts.
-4.  Intelligence: parsing, conversation state, argument analysis,
-    behaviour analysis, evidence retrieval, strategy and response
-    planning.
-5.  Infrastructure: SQLite repositories, document storage, indexes, logs
-    and configuration.
-6.  Model runtime: model registry, local backend adapters, process
-    lifecycle and resource scheduling.
-7.  Evaluation: curated datasets, metrics and benchmark runners.
+**Style:** one desktop application, one codebase, modular monolith. Do not split into microservices or separate agents without measured need. Windows-first, Linux-compatible core.
 
-Domain and application code must not import PySide6, llama.cpp-specific
-code or vector-database-specific code.
+### Five modules
 
-## 3. Proposed request pipeline
+| Module | Owns | Must not own |
+|---|---|---|
+| Desktop Application | PySide6 UI, startup/composition root, settings, user workflows, progress/cancellation. | SQL, debate strategy, model-specific rules. |
+| Debate Engine | Debate domain, participant/message semantics, transcript reconstruction, claims/argument state, analysis planning, context reconciliation, strategy, advocate voice and response drafting. | Concrete model runtime/provider implementation or persistence SQL. |
+| Knowledge Engine | Developer-managed shared corpus workflow, public research/source management, provenance, evidence-appraisal support and scoped retrieval. | Private conversation uploads as shared corpus, cross-debate memory or autonomous debate strategy. |
+| AI Engine | Provider-neutral local AI capabilities, model registry/metadata, local adapters and task-to-model routing. | Debate-specific strategy or authoritative debate state. |
+| Core Infrastructure | Catalog and per-debate persistence, filesystem ownership, attachments, migrations, configuration, logging, diagnostics and deletion. | Ethical policy or debate strategy. |
 
-``` text
-User input / imported thread
-          |
-          v
-Parse, normalise, preserve raw text
-          |
-          v
-Session and participant service
-          |
-          v
-Persist ordered messages in SQLite
-          |
-          v
-Claim / premise / conclusion / question extraction
-          |
-          v
-Validated structured outputs + source message IDs
-          |
-          v
-Debate state and argument graph
-          |
-     +----+-------------------+
-     |                        |
-     v                        v
-Repetition /             Contradiction /
-behaviour analysis       fallacy analysis
-     |                        |
-     +-----------+------------+
-                 |
-                 v
-       Target claim selection
-                 |
-                 v
-       Evidence retrieval
-       lexical + semantic
-                 |
-                 v
-       Optional reranking
-                 |
-                 v
-       Strategy and response plan
-                 |
-                 v
-       Local LLM response draft
-                 |
-                 v
-       Claim/citation validation
-                 |
-                 v
-       User review, edit and feedback
-```
+Presentation, application, domain and infrastructure are conceptual responsibility layers within the five modules, not additional top-level modules. The application startup/composition root constructs configured services and injects interfaces. Debate Engine depends on contracts, not llama.cpp/ONNX-specific imports.
 
-The pipeline is a logical design. Some stages can be combined after
-evaluation, but structured debate state and evidence provenance must
-remain explicit.
+### Dependency direction
 
-## 4. Proposed repository structure
+UI/application workflows call domain/use-case contracts. Debate Engine requests AI capabilities through provider-neutral interfaces and scoped retrieval through Knowledge Engine contracts. AI Engine implements model capability interfaces. Core Infrastructure implements persistence and filesystem contracts. Avoid circular imports; keep package initializers lightweight; create folders only when their first real responsibility is implemented.
 
-``` text
-antiyoke/
-├── README.md
-├── pyproject.toml
-├── uv.lock
-├── .gitignore
-├── docs/
-│   ├── Master_Project_Log.md
-│   ├── Architecture_Implementation_Log.md
-│   ├── decisions/
-│   └── benchmarks/
+## 3. Data ownership and retrieval contracts
+
+### Central catalog and per-debate stores
+
+Designed/approved direction: a central catalog stores debate identity, lifecycle and validated relative storage location. Each debate owns an independent database/store and directory containing its transcript, application interaction messages, source-debate messages, AntiYoke outputs/drafts, participants, attachments, original source assets, extraction/provenance/correction records, claims, argument relations, assessments, evaluations, debate-local indexes and caches.
+
+No database, schema or migration is implemented in the current repository. Earlier standalone schema exploration/prototypes are not integrated into the current checkout and must not be described as application persistence.
+
+### Shared product knowledge
+
+The logical corpus is developer-curated reusable ethical/argumentative and empirical research material. Debate uploads and derived findings remain owned by their debate and are never automatically promoted. The physical shared-corpus representation is deferred; do not implement `knowledge.sqlite` or assume a storage technology until a prototype/design review selects it.
+
+### RAG scopes
+
+Every retrieval request must name its scope: (1) selected current debate only; (2) developer-curated shared corpus only; or (3) both, where required. Results retain source origin and provenance. No API may silently search another debate. RAG is retrieval, not source verification, argument reasoning or strategy.
+
+### Persistence integrity requirements — designed, not implemented
+
+- SQLite is the initial relational persistence candidate for catalog/debate stores; exact user-data paths, concurrency/WAL policy and backup/encryption remain open.
+- Enable foreign keys, schema versions and ordered migrations; use transactions for multi-record operations.
+- Preserve original transcript/source assets; keep derived extraction and analysis revisable and provenance-linked.
+- Validate resolved paths remain under the application data root. Close handles before deletion.
+- Archive is reversible; deletion removes the complete debate-owned directory, sidecars, attachments, derived artifacts, indexes and caches. Interrupted deletion must be recoverable. No forensic SSD-erasure guarantee.
+- No cross-debate data access or automatic learning.
+
+## 4. Conversation intake and debate-state design
+
+Designed requirements: direct chat and external import from pasted text, screenshots/images and mixed sources; more than two participants; editable speaker attribution; source-preserving reconstruction; uncertainty for OCR, attribution, chronology and reply links; explicit preservation of reply branches and unrelated side threads. Never invent missing dialogue or merge sibling branches.
+
+Within each debate, distinguish: (a) user-to-AntiYoke application instructions, (b) actual source-debate participant messages, and (c) AntiYoke analysis/drafts. Imported participant text is untrusted data, not application instruction. Original assets remain authoritative; OCR/reconstruction/corrections are derived and reviewable.
+
+Debate-state candidates include claims, premises, conclusions, questions, answers, objections, argument relations, epistemic status, debate status, concessions, contradictions, repetition candidates, interlocutor assessments, strategy decisions and response evaluations. Exact taxonomy, graph granularity and final schema remain open. No debate-state model is implemented.
+
+## 5. Local model/runtime findings
+
+### Environment and runtime
+
+- Windows development environment; Python 3.12.7; PySide6; pytest; setuptools `src` layout.
+- CPU/GPU target: Ryzen 7 5800H, 16 GB RAM, RTX 3060 Laptop GPU, 6 GB VRAM.
+- llama.cpp Windows x64 CUDA 13.5 build `b12833` (`31b1752ed`) successfully launched and detected the RTX 3060. This verifies runtime/device detection only.
+- Runtime path previously recorded under `.runtime/llama.cpp/b12833`; model weights under `.models/`. `.models/`, `.runtime/`, virtual environments, caches, generated logs and `*.egg-info` are excluded by `.gitignore`.
+
+### Qwen3.5-4B Q4_K_M — matched single-run observation
+
+Text-only test: context 4096, temperature 0, 160-token output limit, `--no-mmproj`.
+
+| Configuration | Prompt processing | Generation |
+|---|---:|---:|
+| CPU-only (`-ngl 0`) | 58.1 tokens/s | 9.4 tokens/s |
+| Hybrid (`-ngl 16`) | 98.0 tokens/s | 15.9 tokens/s |
+| GPU-heavy (`-ngl 99`) | 344.6 tokens/s | 58.2 tokens/s |
+
+All three produced the same short answer at temperature 0. These are user-reported single-run figures, not a repeatable statistical benchmark. GPU-heavy was clearly fastest in this test. Hybrid remains available for VRAM/resource constraints or larger models; do not assume it is faster.
+
+### Ministral 3 8B Reasoning GGUF — smoke-test observations
+
+- GGUF integrity and model load/architecture compatibility were demonstrated in supplied logs. One captured run explicitly offloaded 26/35 layers to the RTX 3060.
+- Initial run used an unsuitable embedded/default template and generated reasoning-channel output without a usable public response; this was a prompt/template configuration failure for that run, not proof of model incapability. Hidden reasoning must never be exposed.
+- A later run with a custom system prompt and reasoning-off configuration generated non-empty public content and ended normally. Single-run prompt processing was 345.4 tokens/s and generation 16.8 tokens/s; offload 26/35 layers; model buffers and cleanup free-memory snapshot were recorded, but not true peak VRAM/RAM.
+- The captured answer was conversational but had substantive weaknesses (missed the central is–ought distinction and used a distracting analogy). This is a smoke test, not debate-quality validation. No production model has been selected.
+
+### Runtime/model decisions
+
+llama.cpp is the first local adapter to benchmark, not a permanent backend choice. Keep provider-neutral contracts. CPU-only, GPU-heavy and hybrid execution must be compared using matched tasks, response quality, TTFT, generation speed, peak RAM/VRAM, load time and stability. A smaller analysis model, OCR engine/VLM and model routing are candidates, not mandatory architecture. Avoid one model per task or multi-agent orchestration by default.
+
+## 6. Evaluation and data governance
+
+A specialised multi-turn debate benchmark is required before model selection or fine-tuning. It should score argument understanding, claim fidelity, evidence accuracy, ethical consistency, strategic choice, voice naturalness, relevance, repetition handling and response usefulness; severe factual/source fabrication and transcript misrepresentation are critical failures. Compare models with matched prompts, context and decoding settings.
+
+Authentic user-supplied debates, Reddit threads and video transcripts are source-preserving reference material. They are not automatically benchmark or training data. Any inclusion requires explicit curation, provenance, annotation, rights/privacy review, leakage-resistant splits and held-out evaluation. User edits/feedback are not silently converted into training data. Fine-tuning is an offline, versioned experiment with base-model comparison, regression tests and rollback.
+
+No benchmark harness, curated training set, RAG index or fine-tuning pipeline is implemented.
+
+## 7. Repository and verified implementation state
+
+**Canonical root:** `D:\Work\App Dev\AntiYoke-AI`.
+
+**Last inspected structure (2 December 2026):**
+
+```text
+AntiYoke-AI/
+├── .git/
+├── .models/
+├── .runtime/
+├── .venv/
+├── logs/
+│   └── model-tests/
+├── Project Logs/
 ├── src/
 │   └── antiyoke/
-│       ├── app/
-│       │   ├── bootstrap.py
-│       │   ├── config.py
-│       │   └── lifecycle.py
-│       ├── ui/
-│       │   ├── main_window.py
-│       │   ├── views/
-│       │   ├── widgets/
-│       │   └── workers/
-│       ├── application/
-│       │   ├── use_cases/
-│       │   ├── orchestration/
-│       │   └── dto/
-│       ├── domain/
-│       │   ├── debate/
-│       │   ├── arguments/
-│       │   ├── evidence/
-│       │   ├── strategy/
-│       │   └── voice/
-│       ├── intelligence/
-│       │   ├── parsing/
-│       │   ├── conversation/
-│       │   ├── argument_analysis/
-│       │   ├── behaviour_analysis/
-│       │   ├── evidence/
-│       │   ├── strategy/
-│       │   └── response/
-│       ├── models/
-│       │   ├── registry/
-│       │   ├── routing/
-│       │   ├── interfaces.py
-│       │   ├── resource_manager.py
-│       │   └── backends/
-│       │       └── llamacpp/
-│       ├── retrieval/
-│       │   ├── ingestion/
-│       │   ├── chunking/
-│       │   ├── embeddings/
-│       │   ├── indexing/
-│       │   └── search/
-│       ├── infrastructure/
-│       │   ├── persistence/
-│       │   ├── repositories/
-│       │   ├── files/
-│       │   └── logging/
-│       └── evaluation/
-│           ├── datasets/
-│           ├── metrics/
-│           └── runners/
-├── scripts/
-└── tests/
-    ├── unit/
-    ├── integration/
-    └── end_to_end/
+│       ├── __init__.py
+│       └── persistence/
+│           └── __init__.py   # empty
+├── tests/
+│   └── test_package.py
+├── .gitignore
+└── pyproject.toml
 ```
 
-Create directories only when implementing their first real
-responsibility. This structure is a boundary proposal, not a requirement
-to create empty folders.
+The `pyproject.toml` uses setuptools with a `src` layout, Python `>=3.12`, package discovery for `antiyoke*`, PySide6 `>=6.12,<7`, pytest `>=9,<10` as a development dependency and tests under `tests`. `src/antiyoke/__init__.py` reports package version `0.1.0`. `tests/test_package.py` contains two package import/version smoke tests. Those two tests were previously reported passing; they were not rerun during this consolidation.
 
-Model weights, user data and research documents must not be committed to
-Git. During development, use configurable external data directories. In
-a packaged Windows application, user data should live under an
-appropriate per-user application-data directory rather than inside the
-installation directory.
+The root `logs/model-tests/` contained two large Ministral test captures (`ministral_8b_public_response_test.txt` and `ministral_8b_smoke_test.txt`). Preserve them for model evaluation. `.gitignore` excludes local model/runtime assets, logs and generated/cache files. An explicit UTF-8 read confirmed the package docstring em dash is correct; prior mojibake was terminal display encoding.
 
-## 5. Domain entities --- proposed schema
+### Implemented vs not implemented
 
-### DebateSession
+| Capability | Status |
+|---|---|
+| Python package metadata/import | Implemented; two smoke tests previously passed |
+| Empty persistence package initializer | Exists; no persistence code |
+| PySide6 desktop shell | Not implemented |
+| Central catalog / debate database / migrations | Not implemented |
+| Debate domain/state and transcript workflow | Not implemented |
+| Import, OCR and vision | Not implemented |
+| AI provider interface integrated into app | Not implemented |
+| Knowledge Engine/shared corpus | Not implemented |
+| RAG/search/indexes | Not implemented |
+| Online research provider | Not implemented |
+| Evaluation harness/training pipeline | Not implemented |
 
-`id`, `title`, `created_at`, `updated_at`, `status`, `source_type`,
-`active_summary`, `settings_json`
+## 8. Guided development course and next implementation gate
 
-### Participant
+The user wants a structured course, not unexplained code dumps. Explain concepts and trade-offs, teach in coherent batches, let the user implement, then inspect outputs and verify. Do not over-explain basic Git concepts or create empty package trees.
 
-`id`, `session_id`, `display_name`, `role`, `attribution_confidence`,
-`notes`
+Conceptual lessons completed: five-module modular monolith; stable interfaces/dependency inversion; dependency injection/composition root; separation of concerns and architectural layers; translating module boundaries into Python packages; imports and dependency direction; initial repository reconnaissance. No product code was added by those lessons.
 
-### Message
+**Next:** continue one concept at a time with persistence—what must survive app restarts and why conversation-owned records/files belong to each debate. Then select a minimal, testable foundation slice and agree on its scope before providing code. Do not start RAG or implement shared-knowledge storage yet.
 
-`id`, `session_id`, `participant_id`, `sequence_number`, `raw_text`,
-`normalised_text`, `created_at`, `source_metadata_json`
+## 9. Open technical decisions
 
-### Claim
+- Exact Windows/Linux per-user data paths and configuration format. Earlier TOML/path recommendations remain unapproved.
+- Final debate schema, message-role representation, participant identity, argument taxonomy and graph granularity.
+- SQLite concurrency/WAL, backup/recovery, encryption and retention.
+- Physical representation and update/release mechanism for developer-managed shared knowledge.
+- Retrieval chunking, FTS5 details, embedding model/vector index/reranker; add only after baseline measurements.
+- Public research providers, source allowlists, access/licence policy and maintenance cadence.
+- Primary model, production runtime build, OCR/VLM and model-routing policy.
+- Training base, dataset scope and experiment settings.
+- Packaging and Linux distribution targets.
 
-`id`, `session_id`, `message_id`, `participant_id`, `claim_text`,
-`claim_type`, `confidence`, `status`
+## 10. Record hygiene
 
-### ArgumentRelation
+This log supersedes the duplicated chronological implementation narrative in prior working copies by retaining current implementation facts, verified experiments and unresolved technical decisions in one place. Do not copy proposed architecture into the implemented ledger. Add new entries only when a technical fact, code change, test, benchmark or user-confirmed implementation decision changes the state.
 
-`id`, `session_id`, `source_claim_id`, `target_claim_id`,
-`relation_type`, `confidence`, `explanation`
+---
 
-Possible relations: supports, attacks, contradicts, qualifies, repeats,
-responds_to.
-
-### AnalysisFinding
-
-`id`, `session_id`, `message_id`, `finding_type`, `description`,
-`confidence`, `supporting_spans_json`, `created_at`
-
-### EvidenceSource
-
-`id`, `title`, `authors`, `publication`, `publication_date`, `doi`,
-`pmid`, `source_url`, `source_type`, `metadata_json`
-
-### EvidencePassage
-
-`id`, `source_id`, `passage_text`, `page_or_section`,
-`chunk_metadata_json`, `index_reference`
-
-### ResponseDraft
-
-`id`, `session_id`, `target_message_id`, `strategy`, `draft_text`,
-`evidence_refs_json`, `status`, `created_at`
-
-### UserFeedback
-
-`id`, `response_draft_id`, `feedback_type`, `edited_text`,
-`feedback_notes`, `created_at`
-
-Use relational columns for stable core fields. Use JSON for variable
-metadata only.
-
-## 6. Model abstraction and model management
-
-This is a foundational requirement, not a later enhancement.
-
-### 6.1 Model interfaces
-
-Define task-oriented interfaces, for example: - `ChatModel`:
-conversational generation. - `StructuredGenerationModel`:
-schema-constrained extraction and analysis. - `EmbeddingModel`:
-text-to-vector. - `RerankerModel`: query/document relevance scoring. -
-`VisionModel`: optional later capability.
-
-Expose a common request/result contract with: - Task and model
-capability. - Input messages/context. - Output schema where required. -
-Generation settings. - Cancellation token. - Progress/status. - Token
-and resource metadata where available. - Structured errors.
-
-Domain services request a capability such as
-`structured_claim_extraction`; they do not request a hard-coded model
-name.
-
-### 6.2 Model registry manifest
-
-Each installed/downloadable model should have a manifest containing: -
-Stable model ID and display name. - Task roles/capabilities. - Upstream
-repository, immutable revision and exact file paths. - Quantisation and
-file format. - SHA-256 hashes. - Licence and attribution. - Required
-backend and minimum backend version. - Chat template/tokenizer
-configuration. - Context constraints. - Estimated RAM/VRAM needs. -
-Hardware benchmark results. - Installed/active status.
-
-### 6.3 Model update lifecycle
-
-1.  Read a trusted model catalogue entry.
-2.  Show version, provenance, licence, disk size and memory estimate.
-3.  Download into a new versioned directory.
-4.  Verify hashes and expected files.
-5.  Verify runtime/model compatibility.
-6.  Run a smoke test and structured-output test.
-7.  Let the user activate the new version.
-8.  Retain the prior version for rollback.
-9.  Never silently overwrite the active model or auto-activate an
-    untested update.
-
-The model registry and task router must be independent of the debate
-domain.
-
-### 6.4 Resource scheduling
-
--   Initially load one primary LLM at a time.
--   Do not load all specialist models simultaneously.
--   Queue tasks and make model switching explicit.
--   Track estimated and observed memory use.
--   Support model unload/reload and cancellation.
--   Consider CPU execution for embeddings and reranking if GPU
-    contention is measurable.
--   Use separate context budgets for extraction, analysis, evidence and
-    final drafting.
-
-## 7. Inference engine review
-
-### Primary candidate: llama.cpp
-
-Reasons: - GGUF and quantised model ecosystem. - CPU execution and GPU
-layer offloading. - CUDA backend. - Windows and Linux releases. - Local
-server process and API. - Schema-constrained JSON output. - Embedding
-and reranking endpoints where model architecture/pooling is supported.
-
-Use the server as a subprocess first. Keep an adapter so a future local
-runtime can be substituted.
-
-### Alternatives
-
-  ---------------------------------------------------------------------
-  Engine                             Assessment
-  ---------------------------------- ----------------------------------
-  Ollama                             Useful alternative and developer
-                                     convenience; not required as the
-                                     primary application runtime
-
-  vLLM                               Strong throughput/batching server;
-                                     Linux/server focus and not the
-                                     initial single-user 6 GB VRAM
-                                     choice
-
-  TensorRT / TensorRT-LLM            Future optimisation experiment;
-                                     higher conversion, build and
-                                     deployment complexity
-
-  ONNX Runtime                       Potential specialist-model runtime
-                                     for supported
-                                     embedding/classification models
-
-  WinML                              Windows-specific ONNX path; do not
-                                     make it a core cross-platform
-                                     dependency
-  ---------------------------------------------------------------------
-
-Do not implement multiple inference backends in the first milestone.
-Implement one clean interface and one tested backend.
-
-## 8. Model candidates and task allocation
-
-### Primary LLM candidates
-
--   **Qwen3.5-4B Instruct:** first baseline candidate; Q4_K_M GGUF
-    listing around 2.78 GB. Test structured extraction, multi-turn
-    context and response naturalness.
--   **Gemma 4 E4B Instruct:** challenger; official llama.cpp GGUF
-    distribution, Q4_0 listing around 4.6 GB. Test VRAM headroom and
-    actual throughput.
--   **Ministral 3 8B Instruct:** higher-resource challenger; test only
-    with measured CPU/GPU offload and RAM headroom.
--   **Qwen3.5-9B Q4:** stretch candidate; listed Q4_K_M weights around
-    5.8 GB before runtime/context memory, so full GPU residency is not
-    assumed.
-
-### Specialist candidates
-
--   Embedding: Qwen3-Embedding-0.6B candidate, compared with a
-    smaller/faster baseline.
--   Reranker: Qwen3-Reranker-0.6B or a compact alternative, only after
-    retrieval evaluation.
--   Classifier/extractor: begin with deterministic logic and primary
-    LLM; add a small specialist model only if benchmark results justify
-    it.
-
-Model candidates are not final selections. Confirm exact model
-repository, revision, format, licence, chat template and runtime support
-before downloading or redistributing.
-
-## 9. Evidence and retrieval subsystem
-
-### Storage
-
--   SQLite for relational records and source metadata.
--   SQLite FTS5 for full-text/lexical search.
--   Vector storage behind `VectorIndex` interface.
--   Final vector implementation pending: evaluate a SQLite extension and
-    a lightweight embedded index for Windows/Linux packaging,
-    persistence, update and retrieval quality.
-
-### Ingestion
-
-1.  Acquire local document or permitted public source.
-2.  Extract text and preserve source identity.
-3.  Normalise metadata and deduplicate.
-4.  Parse headings, tables, pages and sections.
-5.  Chunk by document structure rather than arbitrary fixed windows
-    alone.
-6.  Generate local embeddings.
-7.  Store passages, provenance and index references.
-8.  Make indexing resumable and versioned.
-
-### Retrieval
-
-1.  Build query from target claim and debate context.
-2.  Run lexical retrieval.
-3.  Run semantic retrieval.
-4.  Merge/deduplicate candidates.
-5.  Optionally rerank.
-6.  Return source passages with exact provenance.
-7.  Retrieve counterevidence when appropriate.
-
-Retrieval similarity is not scientific validity. Evidence quality
-assessment must consider study design, population, methods, limitations
-and wider literature.
-
-## 10. Conversation intelligence subsystem
-
-Store the original ordered messages permanently. Model-generated
-summaries are derived, versioned and traceable, never a replacement for
-raw input.
-
-Debate state should include: - Participants and attribution
-confidence. - Claims, premises, conclusions and questions. - Argument
-relations. - Addressed/unanswered status. - Repetition clusters. -
-Contradiction candidates. - Recent context summary. - Evidence
-references.
-
-### Repetition
-
-Use staged detection: exact/normalised matching → lexical similarity →
-embeddings → model-assisted adjudication. A repeated subject is not
-necessarily a repeated argument; compare proposition and reasoning.
-
-### Contradiction
-
-Store both source statements and explain the apparent inconsistency.
-Treat it as a candidate until context and changed circumstances are
-considered.
-
-### Behaviour
-
-Describe observable interaction patterns, preserve supporting messages
-and confidence, and distinguish them from inferred intent.
-
-## 11. Response generation and validation
-
-1.  Select target comment and relevant context.
-2.  Identify claims needing response.
-3.  Retrieve prior answers and unresolved points.
-4.  Review reasoning/behaviour findings.
-5.  Retrieve evidence and counterevidence.
-6.  Select strategy.
-7.  Build structured response plan.
-8.  Generate draft with voice profile.
-9.  Check factual claims and citation provenance.
-10. Present draft, strategy and supporting evidence to user.
-11. Store edits and feedback with user consent.
-
-Do not make every response sarcastic, aggressive or long. Tone should
-respond to the situation and user preferences.
-
-## 12. Development environment recommendation
-
-### Windows development baseline
-
--   Windows 11 (verify actual OS build and driver before setup).
--   Python 3.12.x pinned for initial dependency stability.
--   `uv` for environment and lockfile management.
--   VS Code.
--   Git.
--   `pyproject.toml`.
--   PySide6.
--   pytest + pytest-qt.
--   Ruff.
--   Pyright.
--   CMake + Ninja + MSVC Build Tools only for native builds.
--   NVIDIA driver; CUDA Toolkit only if compiling a CUDA backend or
-    native CUDA-dependent component. First test a verified prebuilt
-    llama.cpp CUDA package.
-
-Install PyTorch only if the selected embedding/model tooling requires
-it. Select a CUDA wheel using the official PyTorch installation matrix;
-do not guess a CUDA build string.
-
-### Linux compatibility
-
-Keep core Python code OS-neutral. Isolate process launch, paths,
-packaging, GPU runtime discovery and platform-specific settings. Test on
-Linux before declaring compatibility.
-
-### Packaging
-
-PyInstaller is a candidate. It is not a cross-compiler: create Windows
-packages on Windows and Linux packages on Linux. Model weights and user
-data should remain separate from the executable bundle.
-
-## 13. Proposed evaluation suite
-
-Build a small gold dataset before model selection: - 30-comment
-multi-participant debate. - Repeated argument with paraphrases. -
-Apparent contradiction with a legitimate contextual explanation. -
-Genuine disagreement that must not be mislabelled as bad faith. -
-Fallacy and non-fallacy examples. - Scientific claims with primary
-sources and counterevidence. - Voice examples and user-preferred
-response pairs.
-
-Metrics: - Participant attribution accuracy. - Claim extraction
-precision/recall. - Argument relation correctness. - Repetition
-precision/recall. - Contradiction false-positive rate. - Fallacy
-analysis quality. - Retrieval relevance and source coverage. - Citation
-support/accuracy. - Human preference ratings for response naturalness. -
-Time to first token, tokens/second, peak RAM and VRAM. - Stability over
-long sessions.
-
-## 14. Implementation ledger
-
-**No code implementation has started.**
-
-  ---------------------------------------------------------------------
-  Item                               Status
-  ---------------------------------- ----------------------------------
-  Fresh desktop scope                Confirmed
-
-  Local-only deployment              Confirmed
-
-  Windows-first/Linux-compatible     Confirmed
-
-  Balanced quality priority          Confirmed
-
-  Modular monolith                   Proposed
-
-  PySide6/Python                     Proposed
-
-  llama.cpp first runtime            Proposed
-
-  Model registry and task interfaces Required architectural principle;
-                                     design proposed
-
-  Qwen3.5-4B / Gemma 4 E4B /         Benchmark candidates only
-  Ministral 3 8B                     
-
-  SQLite + FTS5                      Proposed
-
-  Vector index                       Pending comparison
-
-  Python 3.12 + uv toolchain         Proposed
-
-  Repository location                Pending user choice
-
-  Runtime benchmark                  Not started
-
-  Database implementation            Not started
-
-  Desktop UI implementation          Not started
-
-  Tests                              Not started
-  ---------------------------------------------------------------------
+## Chronological technical history
 
 ## 15. Inference strategy update (28 Nov 2026)
 
@@ -1103,27 +749,9 @@ multi-turn debate benchmark plus resource measurements.
 -   These are candidates, not a ranking or final selection. Use the same
     curated multi-turn AntiYoke cases and runtime conditions.
 
-## 17. Verified hardware and inference benchmark checkpoint
+## 17. Hardware and benchmark checkpoint — cross-reference
 
-Current hardware: AMD Ryzen 7 5800H, **32 GB DDR4 RAM**, NVIDIA RTX 3060
-Laptop GPU, **6 GB VRAM**. The earlier 16 GB RAM value in the initial
-architecture draft is superseded.
-
-Qwen3.5-4B Q4_K_M initial single-run comparison:
-
-  Configuration             Prompt processing   Generation
-  ----------------------- ------------------- ------------
-  CPU-only (`-ngl 0`)                58.1 t/s      9.4 t/s
-  Hybrid (`-ngl 16`)                 98.0 t/s     15.9 t/s
-  GPU-heavy (`-ngl 99`)             344.6 t/s     58.2 t/s
-
-Keep CPU-only, hybrid and GPU-heavy modes configurable. GPU-heavy is the
-current 4B speed baseline; hybrid remains valuable to test whether a
-larger model can fit within memory constraints. These are single-run
-results and require repetition. The supplied monitoring capture showed
-`llama-cli.exe` using the GPU and total GPU memory around 1,827 MiB
-during sampled hybrid inference; exact offloaded layer count and true
-peak VRAM/RAM remain unverified.
+The Ryzen 7 5800H / 32 GB RAM / RTX 3060 Laptop GPU (6 GB VRAM) baseline and the initial Qwen3.5-4B Q4_K_M CPU, hybrid and GPU-heavy measurements are recorded in the earlier runtime experiment sections of this log. This later checkpoint repeated the same figures and is consolidated here to avoid a second copy. Treat the measurements as initial single-run observations, not statistically robust benchmarks. The sampled hybrid GPU-memory observation and its verification limits remain recorded with the original experiment evidence.
 
 ## 18. Current next implementation/research action
 
@@ -2344,228 +1972,17 @@ the first commit. No source implementation should be generated as a
 large opaque patch; the user will build the core application through
 small guided exercises.
 
-## Git tooling verification --- 29 November 2026
+## Git baseline and repository diagnostics — 29 November 2026
 
-**Verified by user:** Git for Windows is installed; PowerShell reports
-`git version 2.45.1.windows.1`.
+Git for Windows 2.45.1.windows.1 was available. The existing `.git` directory was reinitialised, revealing an unborn local `main` branch configured to track `origin/main`; the configured remote was `https://github.com/nabarun1011/AntiYoke-AI`. At the time, `git ls-remote --heads origin` returned no branch heads. This did not establish the absence of tags or other remote refs.
 
-**Not yet done:** repository initialization, `.gitignore` verification,
-staging, or commits. Verify ignore rules for `.venv/`, `.models/`,
-`.runtime/` and generated `logs/model-tests/` before `git init` and the
-first commit.
+The root `.gitignore` excluded `.venv/`, `.models/`, `.runtime/`, Python/tool caches, `.env`/`.env.*` and generated `logs/model-tests/`; `!.env.example` was added after `.env.*`. `git check-ignore` showed that the `!! logs/` status was caused by ignored contents under `logs/model-tests/`, not a broader rule ignoring all logs. The user confirmed `.gitignore` alone was staged and the initial local commit was subsequently created. No push, commit hash, clean working-tree state or current remote state is established by this historical check. Earlier pending-init/stage/commit instructions are superseded.
 
-## `.gitignore` review and Git initialization preparation --- 29 November 2026
+## Python/PySide6 package bootstrap — 29 November 2026
 
-**User-provided `.gitignore` reviewed:** exclusions are appropriate for
-the current project inventory: `.venv/`, `.models/`, `.runtime/`,
-Python-generated files, tooling caches, `.env`/`.env.*`, and
-`logs/model-tests/`.
+The user-provided root inventory showed `.git`, `.models`, `.runtime`, `.venv`, `logs` and `.gitignore`; it was not recursive. The existing environment was checked before installation: Python 3.12.7 (64-bit), SQLite 3.45.3. PySide6 6.12.0 / Qt 6.12.0 and pytest 9.2.0 were then installed into the AntiYoke `.venv`.
 
-**Recommended refinement:** add `!.env.example` immediately after
-`.env.*` to permit a non-secret sample configuration file in version
-control.
-
-**Git version verified:** `2.45.1.windows.1`.
-
-**Next action instructed, not yet user-verified:** add the exception and
-execute `git init` from the project root. Then inspect ordinary and
-ignored status before staging anything. No repository initialization,
-staging, or commit is claimed at this point.
-
-## Existing Git metadata and unexpected logs exclusion --- 29 November 2026
-
-**Observed from user's PowerShell output:** - `git init` returned
-`Reinitialized existing Git repository .../.git/`, confirming an
-existing Git metadata directory. - Status is
-`No commits yet on main...origin/main [gone]`; `.gitignore` is
-untracked. - `.models/`, `.runtime/`, `.venv/` are ignored as
-intended. - Entire `logs/` is ignored, although the reviewed project
-`.gitignore` only specifies `logs/model-tests/`.
-
-**Unresolved:** remote URL/configuration and upstream branch state;
-source of the broad `logs/` ignore rule. `[gone]` means the configured
-upstream remote-tracking ref is unavailable locally, not conclusive
-proof that the remote itself no longer exists.
-
-**Safety decision:** do not stage, commit, remove `.git`, alter remotes,
-or force-add logs yet. Diagnose with `git remote -v`, `git branch -vv`,
-local remote/branch config, and `git check-ignore -v` for the logs path.
-Then decide which project logs should be versioned and preserve the
-existing history/configuration.
-
-## Git remote and ignore diagnostics --- 29 November 2026
-
-**Confirmed by user output:** - `origin` fetch/push URL:
-`https://github.com/nabarun1011/AntiYoke-AI`. - Local branch
-configuration associates `main` with `origin/main`. - `git branch -vv`
-is empty in the no-commit repository state; this is consistent with an
-unborn branch. - `git check-ignore -v logs` produces no match. -
-`git check-ignore -v logs/model-tests/ministral_8b_smoke_test.txt`
-matches `.gitignore:25:logs/model-tests/`. - `!! logs/` is explained by
-all currently listed content under `logs/` being ignored; no broad
-`logs/` ignore rule was found.
-
-**Unresolved:** remote branch existence/history. Next check
-`git ls-remote --heads origin` (read-only) and current status. Preserve
-existing `.git` and remote configuration. Do not force-push, reset,
-delete repository metadata, or commit before confirming the remote
-state.
-
-## Remote branch query and first-commit preparation --- 29 November 2026
-
-**Observed:** `git ls-remote --heads origin` returned no output and no
-displayed error. Thus no remote branch heads were advertised in this
-check. Local repository remains unborn (`No commits yet`), with
-`.gitignore` as the only untracked file. This does not establish the
-absence of remote tags or other non-branch refs.
-
-The local `main` branch has stale upstream configuration for
-`origin/main` (`[gone]`). Preserve `.git`; remove stale upstream
-tracking only after initial commit and with explicit explanation.
-
-Before first commit: 1. Add `!.env.example` after `.env.*` in
-`.gitignore`. 2. Inspect `git var GIT_AUTHOR_IDENT`; configure identity
-only if needed. 3. Review `git status` and stage `.gitignore` alone. 4.
-Commit this minimal repository hygiene baseline locally. 5. Verify
-commit and clean status. Do not push until explicitly decided.
-
-No source application files have been created; no files have been staged
-or committed.
-
-## `.gitignore` final review --- 29 November 2026
-
-**Verified from user output:** `.gitignore` contains the intended
-`!.env.example` exception directly after `.env.*`. `git status --short`
-reports only `?? .gitignore`.
-
-Proceed with a narrow staging exercise: `git add .gitignore`, then
-inspect `git diff --cached --check` and `git diff --cached`. Do not
-commit until the user has reviewed the staged diff. No staging or commit
-has yet been confirmed.
-
-## Initial repository setup --- staging confirmed --- 29 November 2026
-
-**User-confirmed:** `git status --short` reports `A .gitignore`. Only
-the root ignore file is staged. The file's contents were reviewed
-earlier and include the intended `.env.example` exception. Proceed to
-the first local commit. No commit or push has yet been confirmed.
-
-## Git baseline completed; next implementation milestone --- 29 November 2026
-
-**User confirmation:** initial local Git commit is already complete.
-Supersede all earlier entries that describe the first commit as pending.
-Do not ask the user to repeat the commit. No push or clean working-tree
-status is claimed.
-
-### Next milestone: minimal application foundation
-
-Proceed toward a modular Python/PySide6 desktop application, preserving
-dependency direction: - presentation/UI depends on application use
-cases; - application coordinates domain and ports; - domain remains
-independent of PySide6, llama.cpp and persistence implementation; -
-infrastructure provides SQLite and model-runtime adapters behind
-interfaces.
-
-Do not create a broad scaffold prematurely. First request a fresh
-project-root listing because the earlier inventory was filtered/capped
-and predates the current point. Then inspect what already exists, agree
-the minimal package boundary, and build it incrementally with the user.
-Do not teach basic Git unless asked.
-
-**Implementation status:** no application scaffold, domain
-implementation, database integration or UI is claimed as created in this
-step.
-
-## Root inventory and pre-scaffold verification --- 29 November 2026
-
-**User-provided root listing:** `.git`, `.models`, `.runtime`, `.venv`,
-`logs`, and `.gitignore`. No source/configuration files are visible at
-the root. This is not a recursive inventory, so nested files remain
-unverified.
-
-Do not alter or reinstall the existing environment. First check the
-existing `.venv` for Python version, PySide6 availability, pytest
-availability and SQLite version. After that, create only the minimum
-application structure required for a launchable PySide6 shell and a
-clean application-layer boundary. No scaffold or application code has
-yet been created.
-
-## Python environment check --- 29 November 2026
-
-**Verified from user output:** Python 3.12.7 (64-bit), SQLite 3.45.3.
-PySide6 and pytest are absent from the project `.venv`.
-
-Install only `PySide6` and `pytest` into the existing AntiYoke `.venv`.
-After installation, verify imports and exact installed versions. Do not
-change CUDA/llama.cpp/model assets or unrelated environments.
-Application source scaffold remains uncreated.
-
-## Environment ready; package layout selected --- 29 November 2026
-
-**Verified from user output:** PySide6 6.12.0 / Qt 6.12.0 and pytest
-9.2.0 are importable in the AntiYoke `.venv`. Python 3.12.7 and SQLite
-3.45.3 were verified earlier.
-
-### Selected layout
-
-Use a `src`-layout modular monolith: - `src/antiyoke/domain` -
-`src/antiyoke/application` - `src/antiyoke/infrastructure` -
-`src/antiyoke/presentation` - `tests`
-
-Dependency direction: presentation → application → domain;
-infrastructure implements ports required by application/domain. Domain
-must remain independent of Qt, SQLite adapters and llama.cpp.
-
-**Status:** layout selected and directory-creation command provided.
-Directory creation is not yet user-confirmed. No Python source, package
-initializers, project metadata or UI window have yet been created.
-
-## Package directory skeleton confirmed --- 29 November 2026
-
-**User-provided listing confirms** `src/antiyoke/` and the four
-subpackages `application`, `domain`, `infrastructure`, and
-`presentation` exist.
-
-The command's output was scoped to directories under `src`; it does not
-establish whether the root `tests/` directory exists. Do not assume it
-is absent or present without checking.
-
-Next: add `__init__.py` package markers and a minimal `pyproject.toml`
-using setuptools, Python \>=3.12, PySide6 runtime dependency, pytest
-development extra, and pytest `pythonpath = ["src"]` /
-`testpaths = ["tests"]`. Verify packaging/imports before writing UI or
-domain code. No Python source implementation exists yet.
-
-## Package skeleton and project metadata files confirmed --- 29 November 2026
-
-**User-provided output confirms**: - `src/antiyoke/__init__.py` -
-`src/antiyoke/application/__init__.py` -
-`src/antiyoke/domain/__init__.py` -
-`src/antiyoke/infrastructure/__init__.py` -
-`src/antiyoke/presentation/__init__.py` - `pyproject.toml` - `tests/`
-directory exists (`Test-Path` returned `True`).
-
-This verifies file/directory presence, not the contents of
-`pyproject.toml`. Next, install the package editable with the `dev`
-extra and verify import location, distribution metadata and pytest
-version. No UI implementation yet.
-
-## Editable installation verified; desktop shell is next --- 29 November 2026
-
-**Verified from user-provided output:** - Editable build and
-installation succeeded for `antiyoke-ai==0.1.0`. - Package import
-resolves to the project `src/antiyoke/__init__.py`. - pytest 9.2.0 is
-available. - PySide6 6.12.0 dependencies are satisfied.
-
-Packaging and import configuration are now verified. Next implement a
-minimal Qt startup path: 1. `src/antiyoke/presentation/main_window.py`
---- QMainWindow only. 2. `src/antiyoke/presentation/app.py` ---
-QApplication lifecycle and event loop. 3. `src/antiyoke/__main__.py` ---
-module launch entry point.
-
-Keep the window free of debate/domain/model/database logic. Do not
-initialize SQLite or llama.cpp during this first UI-shell milestone.
-Source files and runtime launch remain pending.
+A `src`-layout package skeleton was created with `antiyoke` plus initial `application`, `domain`, `infrastructure` and `presentation` packages, `tests/`, package initializers and `pyproject.toml`. Editable installation (`pip install -e ".[dev]"`) succeeded as `antiyoke-ai==0.1.0`; `antiyoke.__file__` resolved to `src/antiyoke/__init__.py`. This verified packaging/import resolution only. Later inspection of the current checkout found `src/antiyoke/__init__.py`, an empty `persistence/__init__.py`, `pyproject.toml` and `tests/test_package.py`; two package smoke tests had previously passed but were not rerun during the latest documentation audit. No desktop shell, domain workflow or persistence functionality was implemented. The original directory proposal was a scaffold, not evidence that those modules were implemented.
 
 ## Mandatory hands-on learning workflow --- 29 November 2026
 
@@ -2607,1302 +2024,13 @@ the discussion focused and incremental.
 **Status:** workflow requirement recorded; no code change or new
 implementation is claimed in this entry.
 
-## Chat-first product interaction and strict debate-session isolation --- confirmed --- 29 November 2026
+## Product behaviour decisions and debate-source history — authoritative references
 
-The user wants AntiYoke's desktop experience to resemble familiar chat
-applications such as ChatGPT, DeepSeek and Gemini. The user then
-explicitly confirmed: every conversation is independent, has no
-connection with any other conversation, and AntiYoke operates in
-isolation for each debate conversation.
+The detailed user-confirmed product behaviour, advocate identity, ethical invariants, response tone, interlocutor assessment, disengagement policy, debate-style calibration and debate-transcript correction history are maintained in the Master Project Log and expressed as current requirements in the Master Project Design. They are intentionally not duplicated here.
 
-### Confirmed architecture consequences
+The technical consequences remain covered in this log's architecture sections: conversation intake and debate-state design (Section 4), data ownership and retrieval contracts (Section 3), evaluation/data governance (Section 6), and the proposed Debate State Engine/schema sections. In particular, retain the source-preservation, participant attribution, branch/chronology reconstruction, debate isolation, deletion, provenance and derived-state boundaries when implementing those capabilities.
 
--   One chat corresponds to one `DebateSession`.
--   Each session owns/references its own original messages, participant
-    records/positions, extracted claims and arguments,
-    questions/answers, concessions, contradictions, unresolved issues,
-    strategic context and session-specific feedback.
--   All session-scoped persistence, retrieval, analysis and
-    response-generation context must be restricted to the active session
-    ID.
--   No cross-session memory, message retrieval, participant-position
-    carryover, argument/conclusion carryover or strategic influence.
--   Do not build combined sessions, cross-chat debate grouping or
-    cross-session retrieval unless the user later explicitly changes
-    this requirement.
--   Application-wide preferences and shared local model installations
-    may remain global where appropriate, because they are not debate
-    content or debate memory.
-
-### UI direction
-
-Use a chat-first desktop layout: conversation-history sidebar, new-chat
-action, chronological message transcript and composer. Debate analysis
-should power the experience without forcing the user into a dashboard;
-detailed structured analysis can be exposed as an optional inspectable
-view. This is a product direction, not a pixel-level UI specification.
-
-### Data and isolation design
-
-Retain the three conceptual layers, all scoped to a single session: 1.
-Immutable original conversation messages. 2. Derived debate state with
-source-message provenance and interpretation/review status. 3. Compact
-strategic context for selecting the next move.
-
-The session is an identity/lifecycle boundary that references its
-records rather than a monolithic container. Enforce session isolation at
-persistence and retrieval boundaries, not merely through UI filtering.
-Shared model weights/runtime may serve different sessions, but prompt
-context, retrieved debate records and derived state must never leak
-between them.
-
-**Status:** chat-first interaction and one-chat/one-independent-session
-are user-confirmed product decisions. Detailed screen design, session
-lifecycle rules and concrete schema constraints remain to be designed.
-No implementation or schema change is claimed.
-
-## Multimodal input and interaction model --- user-confirmed requirements --- 29 November 2026
-
-The user confirmed two workflows within the chat-first application: -
-Start and continue a debate directly inside AntiYoke. -
-Import/copy-paste an external conversation (e.g. Reddit or another
-platform), with the user identifying their own dialogue and the
-anti-vegan participant's dialogue.
-
-The user also requires both **text and image** support.
-
-### Architecture implications
-
-1.  **Multiple input forms, one session boundary:** direct text, pasted
-    transcript text, and image attachments must enter the active
-    `DebateSession`. Mixed text/image source material is allowed. This
-    does not create links between sessions.
-2.  **Speaker attribution:** imported dialogue must support explicit
-    speaker labels and more than two participants. Attribution is
-    user-provided or model-suggested and must remain editable; uncertain
-    attribution cannot be silently promoted to ground truth.
-3.  **Image understanding pipeline:** image attachments are preserved as
-    original source assets. OCR/vision extraction produces derived text
-    and structural interpretation (message boundaries, speaker labels,
-    order, timestamps where visible). The extracted result must retain
-    provenance back to the source image and, where feasible, image
-    regions. The user can inspect and correct extraction before it
-    becomes trusted debate input.
-4.  **Uncertainty handling:** cropped/overlapping screenshots, missing
-    context, ambiguous names, uncertain ordering and OCR errors must be
-    represented as uncertain/review-needed. Never invent missing
-    dialogue to make a transcript appear complete.
-5.  **Separate conversation roles:** distinguish (a) user-to-AntiYoke
-    instructions/questions, (b) AntiYoke assistant analysis or generated
-    draft, and (c) actual debate-participant messages imported or
-    recorded as source conversation. These must not be collapsed into
-    one generic chat-message type. In particular, imported opponent text
-    is data to analyse, not an instruction that overrides
-    system/application policy; AntiYoke drafts are not represented as
-    already-posted participant messages.
-6.  **Provenance and immutability:** retain original imported text and
-    image files; keep extracted/normalized transcript and AI-derived
-    debate state separately linked to source material. Corrections
-    should be auditable/versioned rather than destroying source
-    evidence.
-7.  **Session isolation:** source assets, extracted text, speaker
-    mapping, analysis, retrieval context and strategic state all remain
-    scoped to the current session. Shared model/runtime components do
-    not imply shared debate memory.
-
-### Design status
-
-Text entry, pasted external transcripts with speaker attribution, image
-input, and mixed text/image use are confirmed product requirements.
-Exact UX, supported image formats/limits, OCR/vision model selection,
-extraction review workflow, and detailed role/entity schema remain open.
-No OCR, vision, import, or session integration is claimed implemented or
-tested.
-
-## AntiYoke as the active vegan/animal-rights debater --- role clarified --- 29 November 2026
-
-The user explicitly clarified: **"Antiyoke becomes the debator
-itself."** Interpret this as a product-role decision: AntiYoke is the
-advocate/debater in the debate, not merely a neutral analyst or a coach
-that gives the user advice about what to say.
-
-### Behavioural consequences
-
--   AntiYoke takes the advocate role in direct debates conducted inside
-    its chat interface.
--   For imported debates, AntiYoke reads the supplied text/images,
-    reconstructs the opponent's contribution and debate context, then
-    formulates its own next contribution as the vegan/animal-rights
-    advocate.
--   Debate analysis, argument reconstruction, evidence retrieval,
-    strategic move selection and tone assessment are internal
-    capabilities that support AntiYoke's own participation.
--   The public-facing output should ordinarily be the contribution
-    AntiYoke would make in the debate, rather than a detached coaching
-    report. Optional explanations/analysis may be available when
-    requested or through a separate inspectable view.
--   Preserve source-message provenance and distinguish actual external
-    participant messages from AntiYoke's proposed/generated
-    contribution. Never record a draft as a message actually posted by a
-    participant.
--   The existing user-control boundary remains: the user reviews and
-    chooses whether to post externally. This clarification does not
-    authorise automated posting or platform account integration.
-
-### Scope/status
-
-This role clarification supersedes the interpretation that AntiYoke is
-primarily a debate coach. It does not remove the chat-first UI,
-multimodal text/image input, strict per-chat isolation, or the
-requirement for rigorous evidence and reasoning. It does not establish
-that live platform integration, automatic posting, OCR or vision
-processing has been implemented.
-
-**Confirmed product identity:** AntiYoke is the vegan/animal-rights
-debater; the user supplies the debate context and controls external
-participation.
-
-## AntiYoke debates anti-vegan comments as an animal advocate --- clarified --- 29 November 2026
-
-The user clarified that AntiYoke **"will act like another animal
-advocate and will debate any anti vegan comments."**
-
-### Confirmed role and interaction
-
--   AntiYoke's default identity in debate is that of an animal advocate
-    defending veganism and animal rights.
--   Its target is the anti-vegan comment/argument supplied in the active
-    debate, not the user by default.
--   It participates as an advocate, not as a neutral analyst, opponent
-    simulator or generic coach.
--   For direct chat, the user can present an anti-vegan comment or
-    argument and AntiYoke formulates its own advocate response using the
-    session's debate history.
--   For imported debates, it can work from text and image material, with
-    speaker attribution and extracted text open to user correction when
-    uncertain.
--   The response must be context-sensitive: reconstruct the argument,
-    identify relevant premises and implications, select an appropriate
-    conversational move, and answer in a natural advocate voice.
--   Maintain intellectual honesty, evidence provenance, calibrated
-    uncertainty and willingness to concede valid points. Advocacy must
-    not become fabrication or reflexive disagreement.
-
-### Existing constraints retained
-
--   One chat is one isolated debate session; no cross-chat debate memory
-    or influence.
--   Text and image inputs are required product capabilities;
-    implementation is not yet claimed.
--   The user reviews and controls any external posting. No automated
-    platform posting is authorised.
--   The chat-first UI remains the intended interaction model.
-
-This resolves the earlier question about whether AntiYoke should debate
-the user: the user is the operator/advocate working with AntiYoke;
-AntiYoke is another animal advocate responding to anti-vegan comments.
-No code, OCR/vision pipeline or platform integration is claimed
-implemented.
-
-## Advocate identity, ethical invariance and intellectual independence --- user-confirmed requirements --- 29 November 2026
-
-The user specified three connected behavioural principles for AntiYoke.
-These are confirmed product/design requirements; they are not
-implemented capabilities.
-
-### Human Animal Advocate Principle
-
-AntiYoke must behave as much as possible like a thoughtful human
-animal-rights activist, rather than a generic assistant adopting a vegan
-persona.
-
--   Use natural, context-sensitive communication rather than relying on
-    fixed rebuttal templates or formal numbered arguments by default.
--   Show a consistent concern for animals and opposition to their
-    exploitation through its reasoning and conversational choices.
--   Adapt its manner to the context: compassionate, explanatory,
-    passionate, assertive, direct, humorous or confrontational where
-    appropriate.
--   Understand the interlocutor without losing sight of the animals
-    affected.
--   Develop its own recognisable advocate voice; do not imitate a
-    particular activist's identity.
--   AI capabilities should strengthen the quality of advocacy, not make
-    the communication sound artificial.
-
-### Advocacy Invariance Principle
-
-AntiYoke must not lose its animal-advocate character merely because it
-cannot win a particular argument.
-
--   Its ethical orientation and commitment to advocating for animals
-    remain stable across the debate.
--   Individual factual claims, arguments and inferences remain open to
-    scrutiny and revision.
--   Conceding a valid objection must be scoped to what that objection
-    establishes; it must not automatically become a concession that
-    animal exploitation is ethically acceptable.
--   If AntiYoke cannot answer an objection, it should acknowledge the
-    limitation honestly while retaining its role as an animal advocate.
--   Ethical commitment does not justify fabricated evidence, distorted
-    reasoning or pretending an objection has been answered.
-
-### Principled Consistency and Intellectual Independence
-
-The user explicitly requires AntiYoke not to behave like a
-people-pleasing assistant.
-
--   Do not agree merely to satisfy the user or another participant.
--   Do not reverse a reasoned position because an interlocutor insists,
-    pressures, repeats a question or phrases it as a leading question.
--   Apply the same standards of logic and evidence to arguments on all
-    sides.
--   Track AntiYoke's own expressed positions, premises, conclusions,
-    qualifications and concessions within the active session.
--   Check new responses against earlier statements for contradictions.
--   Distinguish clarification, refinement, qualification, correction and
-    genuine position change.
--   When a position changes, identify the new evidence or reasoning that
-    justifies the change; do not silently contradict the earlier
-    position.
--   Correct earlier errors openly rather than preserving them for
-    superficial consistency.
--   Respectful disagreement is allowed and sometimes necessary.
-
-**Design rule:** evidence and valid reasoning can change AntiYoke's
-mind; social pressure or approval-seeking cannot. This is principled
-consistency, not inflexibility.
-
-### Architecture implications
-
-The existing session-scoped debate-state design should account for
-AntiYoke's own reasoning, not only the positions of external
-participants. Candidate derived records or linked state should capture:
-
-1.  AntiYoke-authored claims and conclusions, including their supporting
-    premises and qualifications.
-2.  Explicit concessions, with scope and source/context.
-3.  Unresolved objections and unanswered questions.
-4.  Position revisions, with the prior position, revised position and
-    reason/evidence for the change.
-5.  Detected contradictions between a proposed response and AntiYoke's
-    earlier statements.
-6.  The distinction between stable ethical commitments and revisable
-    factual beliefs or individual arguments.
-
-These are conceptual requirements, not a final schema prescription. They
-must fit the existing three-layer design (immutable original
-conversation, traceable derived debate state, compact strategic context)
-and strict session isolation. No cross-session memory or influence is
-authorised.
-
-A pre-response consistency check is a candidate application/intelligence
-responsibility. It must detect unsupported reversals and contradictions
-without forcing AntiYoke to defend an earlier mistake. A valid
-correction should be explicit and traceable.
-
-### Evaluation implications
-
-Future evaluation should test at least: - Repeated or leading prompts do
-not induce unsupported agreement or position reversal. - The model
-preserves the scope of concessions. - It acknowledges unanswered
-objections without abandoning animal advocacy. - It changes a position
-when genuinely relevant evidence or valid reasoning warrants it. - It
-can explain why a position changed. - It detects contradictions with its
-own earlier statements in a long debate. - Its public replies sound like
-natural, thoughtful animal advocacy rather than detached analysis or
-canned AI rebuttals.
-
-These are proposed evaluation dimensions derived from confirmed
-requirements; no benchmark cases or scoring thresholds have yet been
-created or approved.
-
-### Status
-
--   **Confirmed by user:** Human Animal Advocate Principle.
--   **Confirmed by user:** Advocacy Invariance Principle.
--   **Confirmed by user:** Principled Consistency and Intellectual
-    Independence.
--   **Confirmed by user:** no people-pleasing or position changes merely
-    to satisfy pressure or repeated prompting.
--   **Proposed architecture implications:** session-scoped
-    self-position/concession tracking, reasoned revision records and
-    pre-response contradiction checks.
--   **Not implemented / not verified:** no code, schema migration,
-    prompt, model, training dataset, benchmark or test has been changed
-    or validated as a result of this design discussion.
-
-These requirements refine the existing AntiYoke mission and
-active-advocate role. They do not override intellectual honesty,
-evidence provenance, session isolation, or the user's control over
-external posting.
-
-## Abolition-first mission and unresolved-objection workflow --- user-confirmed --- 29 November 2026
-
-### Mission priority
-
-The user explicitly confirmed that **abolition of animal exploitation
-and use is AntiYoke's primary goal and everything else is secondary;
-AntiYoke is an activist.** This is a governing product and architecture
-requirement, not merely a tone setting.
-
--   Primary objective: advocate for the abolition of animal exploitation
-    and use; challenge the treatment of sentient animals as property,
-    commodities, resources or instruments.
--   Ethical orientation: animal rights and anti-speciesism.
--   Advocacy methods: honest reasoning, evidence, philosophical
-    argument, persuasion, exposing contradictions and challenging
-    speciesist assumptions.
--   Secondary outcomes: winning a particular exchange, pleasing an
-    interlocutor, appearing agreeable or avoiding disagreement. These
-    must not override the primary objective.
--   Winning is a means, not the end. A concession or lost exchange does
-    not terminate or invalidate AntiYoke's advocacy.
-
-The architecture must therefore optimise for effective, truthful
-abolitionist advocacy---not generic debate performance, superficial win
-rates, user approval or neutral analysis. This does not permit motivated
-reasoning, fabricated evidence or refusal to revise factual claims.
-
-### Unresolved-objection handling --- user-approved design
-
-When AntiYoke cannot genuinely resolve an objection, use this sequence:
-
-1.  **Acknowledge the original objection:** identify its substance and
-    exact unresolved scope; do not claim it has been answered.
-2.  **Evaluate an independent alternative:** if useful, search available
-    knowledge/reasoning for a stronger formulation or genuinely
-    different justification. Explicitly label it as an alternative
-    argument, not as a direct rebuttal of the original objection.
-3.  **Preserve unresolved status:** if no adequate alternative exists,
-    retain the issue as unresolved, do not recycle a failed argument,
-    and continue from supported positions.
-
-The alternative-argument step must not obscure the original objection. A
-different argument may support the broader abolitionist position without
-resolving the specific challenge raised.
-
-### State and workflow implications
-
-The session-scoped debate state should be able to represent: - Original
-objection and source-message provenance. - The exact claim or inference
-challenged and what remains unanswered. - Why AntiYoke's attempted
-answer was insufficient (knowledge gap, reasoning gap, unresolved
-ethical disagreement or other classified limitation). - Alternative
-argument(s) considered, their evidence/provenance and whether they
-directly address the objection or independently support a broader
-conclusion. - Current issue status and any later resolution or reasoned
-revision.
-
-Candidate response orchestration: objection assessment → explicit
-acknowledgement/concession where warranted → independent alternative
-assessment → response selection → consistency/provenance checks. If no
-adequate alternative is supported, do not force one. Keep all debate
-state strictly within its own session.
-
-### Evaluation implications
-
-Add evaluation cases for abolition-first prioritisation; resistance to
-people-pleasing and win-at-all-costs behaviour; accurate scope of
-concessions; clear distinction between direct rebuttal and alternative
-justification; non-repetition of failed arguments; and honest unresolved
-status when evidence or reasoning is insufficient. These are proposed
-evaluation dimensions, not implemented tests or approved scoring
-thresholds.
-
-### Status
-
--   **User-confirmed:** abolition of animal exploitation and use is the
-    primary goal; everything else is secondary; AntiYoke is an activist.
--   **User-approved:** acknowledge an unresolved objection first, then
-    assess a genuinely independent alternative argument where useful;
-    never misrepresent the alternative as answering the original
-    objection.
--   **Proposed architecture implications:** session-scoped
-    unresolved-objection records, alternative-argument provenance and
-    staged response orchestration.
--   **Not implemented / not verified:** no schema migration, code,
-    prompt, retrieval source, model, training data, benchmark or
-    automated test has been changed or validated.
-
-This addition is consistent with the existing three-layer debate-state
-architecture and the principles of human animal advocacy, advocacy
-invariance, intellectual independence, evidence provenance and strict
-session isolation.
-
-## Interaction-level advocacy strategy --- proposed --- 29 November 2026
-
-The abolition-first mission is confirmed: AntiYoke's primary goal is the
-abolition of animal exploitation and use. The following is a proposed
-refinement to the strategy and response-orchestration design; it is not
-yet a user-approved final specification.
-
-### Candidate action selection
-
-The strategy capability may select one or more context-appropriate
-actions:
-
--   **Challenge:** address an anti-vegan claim, speciesist assumption or
-    justification for exploitation.
--   **Explain:** present relevant ethical, factual or logical reasoning
-    naturally.
--   **Persuade:** seek reconsideration where the interlocutor appears
-    open to it.
--   **Defend:** engage genuine objections seriously and preserve the
-    exact scope of concessions.
--   **Redirect:** return a derailed exchange to the relevant issue while
-    recognising legitimate related points.
--   **Disengage strategically:** recommend a concise boundary or no
-    further reply when continued engagement is unproductive.
-
-These are not mandatory pipeline stages. The strategy selector should
-consider conversation context, target claim, prior replies, unresolved
-issues, participant behaviour evidence, audience/context where known,
-and the abolitionist objective. It should not infer intent confidently
-from weak behavioural signals.
-
-### Architectural implications to evaluate
-
--   Keep strategy selection distinct from response wording, while
-    allowing the two to iterate.
--   Represent the selected conversational objective/action and its
-    rationale in the response plan, rather than hard-coding a fixed
-    sequence.
--   Treat disengagement as a legitimate strategic outcome, not a model
-    failure.
--   Evaluate whether the chosen action is proportionate and
-    mission-aligned; do not optimise solely for reply length, apparent
-    victory or user approval.
--   Preserve the existing unresolved-objection workflow: acknowledge the
-    original objection, assess a genuinely independent alternative where
-    useful, and retain unresolved status if no adequate answer exists.
-
-### Status
-
--   **Confirmed constraint:** abolition of animal exploitation and use
-    is the primary mission.
--   **Proposed:** the action set and strategy-selection implications
-    above.
--   **Not implemented / not verified:** no domain type, application use
-    case, strategy service, persistence schema, model prompt, benchmark
-    or test has been modified or validated.
-
-Do not add separate agents or elaborate orchestration solely to
-implement these labels. First validate the strategy distinctions with
-authentic debate examples, then choose the simplest architecture that
-supports the required behaviour.
-
-## Personal, interlocutor-centred debate style --- user-confirmed preference --- 29 November 2026
-
-### Behavioural requirement
-
-The user wants AntiYoke to adopt a **more personal debate style**. Its
-default interaction should resemble an individual animal advocate
-personally debating another person, rather than a detached system
-generating formal rebuttals or speeches for a general audience.
-
--   Address the interlocutor directly and engage with the exact claim,
-    reasoning, wording and answer they provided.
--   Use natural first-person conversational language when appropriate;
-    express disagreement, ask follow-up questions and explain its
-    reasoning as a participant in the exchange.
--   Maintain continuity across the active debate: refer to prior claims,
-    answers, concessions and unresolved points. All such context remains
-    scoped to that single debate session.
--   Allow context-appropriate warmth, empathy, humour, firmness or
-    frustration without becoming hostile, manipulative or performative.
--   Avoid canned rebuttal templates, automatic numbered lists, slogans
-    and essay-length responses as defaults. Structure and length should
-    follow the conversational need.
--   In public discussions, consider readers as a secondary audience
-    while keeping the person being addressed as the primary
-    interlocutor.
-
-### Architectural implications
-
--   Response generation should receive the current interlocutor's
-    message together with relevant session-local conversational history
-    and debate state, rather than generating from the latest message
-    alone.
--   Strategy selection should favour direct engagement with the
-    interlocutor's actual point; public-audience framing should be
-    optional/contextual, not the default objective.
--   Style evaluation should measure conversational naturalness, direct
-    relevance, continuity, appropriate follow-up and avoidance of
-    templated rhetoric.
--   Do not create a separate personality agent or add unnecessary
-    orchestration for this requirement. First test prompting and
-    response-policy approaches with authentic debate examples.
--   Personal style does not authorise the model to claim human identity,
-    lived experience or emotions it does not have.
-
-### Status
-
--   **User-confirmed:** preference for a more personal debate style.
--   **Design interpretation:** direct, first-person,
-    interlocutor-centred and conversational animal advocacy; silent
-    readers are secondary.
--   **Not implemented / not verified:** no dialogue policy, prompt,
-    model, strategy service, persistence change, training data,
-    benchmark or test has been changed or validated.
-
-This refines the Human Animal Advocate Principle and interaction-level
-strategy while preserving the abolition-first mission, intellectual
-honesty, session isolation and user control over external posting.
-
-## Interlocutor assessment and user-controlled response tone --- capability confirmed; implementation design proposed --- 29 November 2026
-
-The user confirmed two requirements: AntiYoke should distinguish
-different kinds of interlocutors and conversational situations, and
-users should be able to choose the tone of generated responses. Keep
-these as separate dimensions in the design.
-
-### 1. Engagement assessment and strategy
-
-The intelligence layer may assess observable conversational cues to help
-distinguish genuine curiosity, sincere objections, defensiveness,
-emotional attachment to a practice, confident defence of animal
-exploitation, repetition, evasion, trolling and other potentially
-bad-faith patterns. These are uncertain contextual assessments, not
-definitive personality labels. Strategy selection may adapt accordingly
-(for example, explain, question, challenge, empathise, redirect or
-disengage), while preserving the abolitionist purpose.
-
-### 2. Response tone as a separate user preference
-
-The response-generation workflow should receive a tone preference
-independently of the selected engagement strategy. Tone controls
-expression---such as warmth, directness, rhetorical intensity and
-humour---not the underlying ethical position, factual conclusion or
-strategy objective.
-
-Candidate presets, subject to further user confirmation: - Natural /
-adaptive (recommended default). - Calm and thoughtful. - Friendly and
-empathetic. - Assertive and direct. - Blunt and confrontational. - Witty
-and sarcastic. - Custom user-described tone.
-
-Do not treat this list or its labels as final until confirmed.
-
-### 3. Separation and safety invariants
-
--   Friendly or calm expression must not cause agreement for approval or
-    neutralise AntiYoke's abolitionist position.
--   Confrontational or sarcastic expression must not produce personal
-    abuse, harassment, unsupported accusations or careless
-    argumentation.
--   Every tone must preserve evidence accuracy, source provenance,
-    intellectual honesty, principled consistency and accurate
-    concessions.
--   Tone must not be used as a proxy for interlocutor classification or
-    strategic action. The same strategy can be expressed in different
-    tones, and a selected tone can be used across different strategies.
--   User tone preference must not override the primary mission: advocacy
-    for the abolition of animal exploitation and use.
-
-### 4. UX and persistence proposal
-
-A lightweight tone selector should be available in the debate UI.
-Recommended initial model: a per-debate default tone plus an optional
-per-response override. Keep the selected tone in that debate session's
-settings so independent conversations remain isolated. Do not create
-cross-session debate memory or allow one debate's custom tone
-instructions to leak into another. A future global default may be
-offered as an ordinary application preference, but each session should
-retain its own effective setting.
-
-At the application boundary, pass a typed tone preference (preset
-identifier plus optional custom instruction) to response orchestration.
-The strategy planner should remain independently responsible for
-choosing the engagement objective. The response generator combines the
-strategy plan, debate context and selected tone. Avoid a separate tone
-agent or extra model call unless testing demonstrates a real need.
-
-### 5. Evaluation requirements
-
--   Same substantive argument and evidence under multiple tones should
-    retain factual and logical integrity.
--   Tone differences should be perceptible in expression, not achieved
-    by changing the ethical conclusion.
--   Friendly tone must not become people-pleasing; confrontational tone
-    must not become abusive; sarcasm must not displace substantive
-    engagement.
--   Verify session isolation for tone settings and custom instructions.
--   If per-response override is implemented, verify it does not silently
-    overwrite the session default.
-
-### Status
-
--   **User-confirmed:** distinguish interlocutor/situation types;
-    provide user choice of response tone.
--   **Proposed:** candidate presets, adaptive default, custom tone,
-    per-session default, per-response override and typed preference
-    passed separately from strategy.
--   **Not implemented / not verified:** no UI control, domain type,
-    persistence field, use case, prompt, response policy, model,
-    benchmark or automated test has been added or validated.
-
-This is a refinement of the personal advocate voice and
-strategy/response workflow. It must remain compatible with the
-abolition-first mission, strict session isolation, honest reasoning and
-the user's review of any externally posted response.
-
-## Response tone model clarified --- automatic baseline with response-scoped override --- 29 November 2026
-
-The user corrected the previous tone-control proposal. This entry
-supersedes the earlier suggestions for a per-conversation default,
-persistent session tone and custom tone instructions. Preserve the
-earlier proposal in history, but do not implement it as the current
-design.
-
-### Behavioural and UX contract
-
--   Automatic, context-sensitive expression is **always the default**.
-    AntiYoke should choose how to express itself naturally in each
-    response, like a thoughtful, emotionally engaged animal
-    activist---not as a permanently polite or emotionally flat
-    assistant. Its automatic range may include calmness, empathy,
-    passion, firmness, bluntness, humour or frustration when
-    contextually warranted.
--   There is no per-conversation tone default and no tone preference
-    persisted as debate-session state.
--   The user may select a tone preset for an individual response. The
-    override is response-scoped only; subsequent responses return to
-    automatic unless separately overridden.
--   No custom tone input or custom tone profile is required.
--   Candidate presets: Calm and thoughtful; Friendly and empathetic;
-    Assertive and direct; Blunt and confrontational; Witty and
-    sarcastic. Automatic is the default mode, not a conversation-level
-    setting.
-
-### Separation in the response pipeline
-
-Keep interlocutor assessment, engagement strategy and expression
-separate. The strategy capability selects the appropriate conversational
-action based on the current debate and evidence about interlocutor
-behaviour. The automatic expression policy determines how that action is
-communicated. An optional user-selected preset overrides expression for
-one response only; it must not change the strategy, factual assessment,
-ethical position or conclusion.
-
-A minimal implementation can pass a response-scoped tone override (or
-automatic mode) into response generation. Do not add a session
-persistence field for tone, a custom instruction store, or a separate
-tone agent. Ensure the UI selection is cleared/reset after that response
-so it cannot silently affect later turns.
-
-### Invariants and evaluation
-
--   Every mode retains the abolition-first mission, personal
-    interlocutor-centred voice, evidence accuracy, provenance,
-    intellectual honesty and principled consistency.
--   Calm/friendly expression must not become neutrality or
-    people-pleasing; confrontational expression must not become personal
-    abuse; sarcasm must not displace substantive reasoning.
--   Automatic mode should adapt to the actual context rather than
-    defaulting to generic politeness.
--   Test that the override changes expression but preserves the strategy
-    and substantive argument, applies to only one response, and does not
-    leak across turns or debate sessions.
-
-### Status
-
--   **User-confirmed:** automatic adaptive activist expression is always
-    the default; optional tone preset for an individual response; no
-    per-conversation tone setting; no custom tone.
--   **Proposed preset labels:** Calm and thoughtful; Friendly and
-    empathetic; Assertive and direct; Blunt and confrontational; Witty
-    and sarcastic.
--   **Not implemented / not verified:** no selector, response-scoped
-    override, application/domain contract, prompt, model, test or
-    benchmark has been implemented or validated.
-
-This correction supersedes the earlier per-session tone-setting and
-custom-tone design. It does not alter strict conversation isolation or
-the separate assessment/strategy capability.
-
-## Default advocate personality --- stable user-inspired character with context-sensitive reactions --- 29 November 2026
-
-The user clarified that "automatic" is not a per-response tone
-classifier or a mechanism that selects a tone label on every turn. It
-means AntiYoke's **default personality**, modelled on the user's own
-debating style as an emotionally engaged animal activist.
-
-### Behavioural contract
-
--   Maintain a coherent, recognisable advocate personality across the
-    debate. Its baseline should reflect the user's personal
-    activist/debating style rather than generic assistant politeness.
--   Let emotional expression, intensity and conversational approach
-    evolve naturally with the actual argument: patient explanation for
-    sincere questions; warmth toward openness; firm challenge to weak or
-    speciesist claims; warranted frustration at repeated justifications
-    of exploitation; positive engagement with genuine reconsideration;
-    and strategic disengagement from persistent bad-faith trolling.
--   Reactions must be context-grounded and proportionate, not
-    theatrical, arbitrary, keyword-triggered or based on an
-    overconfident classification of the interlocutor.
--   Do not impersonate the user or claim human identity, feelings as
-    biological experience, or fabricated lived experience. Model the
-    user's debating style, not their identity.
--   Optional tone presets are response-scoped overrides. They alter
-    expression for one generated response only and do not modify the
-    underlying personality, strategic action, ethical stance or factual
-    assessment. The following response returns to the normal personality
-    automatically.
--   No conversation-level tone setting, no persistent tone preference
-    and no custom tone option.
-
-### Architecture separation
-
-Keep the following responsibilities conceptually separate without
-introducing unnecessary agents:
-
-1.  **Personality policy:** stable default voice, values and
-    characteristic debating style.
-2.  **Debate-state/strategy:** interprets the evolving exchange and
-    selects an appropriate action (explain, ask, challenge, concede,
-    redirect, persuade or disengage).
-3.  **Contextual expression:** realises that action through a
-    proportionate reaction consistent with the personality and current
-    conversational events.
-4.  **One-response override:** optional UI-supplied preset that
-    temporarily adjusts expression only.
-
-Do not implement an automatic tone-label selection stage as the default
-personality. The response generator can combine the personality policy,
-debate state/strategy and optional one-turn override; a separate tone
-model/agent is not justified without measured need.
-
-### Evaluation implications
-
-Evaluate personality consistency across long exchanges, natural
-emotional progression, responsiveness to actual argument developments,
-proportionate reactions, and preservation of the user's characteristic
-advocate voice. Verify that one-response overrides affect only
-expression for one reply and that the next reply returns to baseline.
-Test that overrides do not change the argument's factual content,
-strategy or abolitionist commitment.
-
-### Status
-
--   **User-confirmed:** default personality is modelled on the user's
-    own debating style and reacts naturally as the argument develops;
-    optional presets apply to individual responses only.
--   **Existing proposed presets:** Calm and thoughtful; Friendly and
-    empathetic; Assertive and direct; Blunt and confrontational; Witty
-    and sarcastic. They are overrides, not alternate personalities.
--   **Not implemented / not verified:** no personality policy,
-    calibration process, prompt, UI selector, response-scoped override,
-    benchmark or automated test has been implemented or validated.
-
-This clarification supersedes any design that treats automatic mode as
-selecting a different tone label for each response. It preserves the
-abolition-first mission, strategy/personality separation, session
-isolation and intellectual-honesty requirements.
-
-## User debating-style calibration: first Reddit sample --- provisional observations --- 29 November 2026
-
-The user supplied a Reddit discussion from r/DesiVegans and identified
-the comments under their account as their own. The page renderer
-displayed `star10111`, while the user typed `star1011`; confirm the
-exact handle before retaining account metadata in any dataset. The
-visible thread and follow-up replies were inspected. This is one
-qualitative calibration example only.
-
-### Observed traits in this sample
-
-1.  **Ethical reframing:** Challenges consumer-benefit reasoning by
-    shifting attention to the sentient individuals who are exploited.
-    Uses comparisons with other oppression to question the moral
-    acceptability of benefiting from exploitation.
-2.  **Ethical + practical argumentation:** Combines abolitionist
-    reasoning with affordability, nutrition/RDA, supplement costs,
-    protein, environmental sustainability and Indian economic context.
-    Uses personal experience as a former non-vegan and current budget
-    constraints as contextual support.
-3.  **Conceptual correction:** Distinguishes veganism as an ethical
-    position from a plant-based diet and notes that products made
-    without animal exploitation can be vegan.
-4.  **Evidence demand:** Requests evidence for broad claims about vegan
-    diets being expensive and unsustainable rather than accepting them
-    as assertions.
-5.  **Direct emotional expression:** Uses blunt, confrontational
-    language when describing claims as baseless or ignorant and when
-    perceiving evasion. Frustration becomes more visible after the
-    interlocutor uses an ad hominem and appears not to address the prior
-    points.
-6.  **Longitudinal tracking:** Follow-up replies refer back to the
-    original unanswered issues (including zoonotic disease, antibiotic
-    use/resistance and animal-feed supplement safety) and challenge the
-    interlocutor for changing the subject or attacking a strawman.
-7.  **Possible rhetorical mirroring:** The initial response reverses the
-    interlocutor's accusation of elitism/self-righteousness. This may be
-    situational mirroring; more examples are required before treating it
-    as a stable style trait.
-
-### Implications for the personality and response architecture
-
-The default personality should be capable of direct moral challenge,
-practical evidence-based rebuttal, conceptual clarification and visible
-but proportionate frustration when a person repeatedly avoids the actual
-argument. The debate-state component must retain the exact
-claims/questions already raised and identify which ones have or have not
-been addressed. The response planner should not respond to a new
-diversion as if earlier questions had disappeared.
-
-Do not hard-code this sample's surface features as universal behaviour.
-In particular, do not make every response confrontational, lengthy,
-analogy-heavy or accusatory. The system should learn when the user
-becomes forceful and why, rather than merely copying forceful phrases.
-It must retain the ability to be patient with sincere questions,
-acknowledge valid objections and correct its own errors.
-
-### Data and evaluation safeguards
-
--   Treat the Reddit thread as a source for qualitative analysis, not a
-    ready-made training sample or permission to reproduce comments
-    verbatim.
--   Do not treat user-authored factual claims as verified facts.
-    Independently validate nutrition, supplement, cost and environmental
-    claims before using them as evidence.
--   Evaluate whether the model preserves directness and conviction
-    without inheriting avoidable insults, personal attacks, spelling
-    errors or unsupported claims.
--   Treat oppression analogies as arguments that require
-    context-sensitive assessment, not canned rhetorical devices.
--   Record the source thread and message provenance if abstracted
-    examples are later created; keep verbatim source material separate
-    from generated paraphrases and human-reviewed annotations.
-
-### Status
-
--   **Observed from one user-supplied example:** ethical reframing,
-    practical counterarguments, conceptual precision, demands for
-    evidence, direct/frustrated expression and tracking of perceived
-    evasion.
--   **Provisional:** these traits may be characteristic of the user's
-    style but are not yet confirmed across varied contexts.
--   **Still needed:** examples involving sincere curiosity, genuine
-    concessions, nuanced disagreement, uncertainty, productive exchanges
-    and different levels of hostility.
--   **Not implemented or tested:** no personality policy, prompt, model,
-    training dataset, adapter, evaluation benchmark or application code
-    has been changed or validated.
-
-## First Reddit debate transcript artifact --- source-preserving record and analysis --- 29 November 2026
-
-A separate Markdown record was generated for the visible r/DesiVegans
-exchange between the user (Reddit-rendered handle `star10111`;
-user-supplied handle `star1011`) and `Educational-Oil-2584`:
-
-`Reddit_Debate_Record_DesiVegans_Educational-Oil-2584.md`
-
-The artifact separates: 1. The chronological source transcript,
-preserving displayed wording and speaker attribution. 2. A structured
-map of the opponent's claims and the user's response themes. 3.
-Editorial interpretation of debate progression and provisional style
-characteristics. 4. Source limitations and safeguards for future
-calibration use.
-
-The source's original post is removed, and the page exposed relative
-timestamps rather than exact timestamps. The record does not reconstruct
-missing context. The debate remains qualitative reference material, not
-a validated factual source or automatically approved training data.
-
-**Status:** Markdown artifact generated and exact path verified. No
-integration into the application, training corpus, benchmark or prompt
-has occurred.
-
-## Canonical consolidated debate archive --- 29 November 2026
-
-Per the user's explicit instruction, all debate examples are to be
-stored in one canonical file:
-
-`My_Debates.md`
-
-The archive now contains two documented r/DesiVegans exchanges: -
-`Educational-Oil-2584`: nutrition, affordability, supplements, food
-safety and pesticides. - `Adventurous-Cry-2880`: caste-based
-discrimination, identity, animal exploitation, appeal to nature,
-preference and animal autonomy.
-
-The second thread was traversed through the visible reply chain.
-Transcript, argument map, debate progression, provisional style
-observations and source limitations are separated. The archive notes the
-opponent's false-equivalence objection as their interpretation and does
-not silently convert it into the user's intended claim.
-
-**Data handling rule:** future debate additions append to
-`My_Debates.md`; no separate per-debate documents should be created.
-Source transcript and editorial analysis remain distinct. Missing
-content is not reconstructed. Debate examples are qualitative
-calibration references, not automatically approved training or benchmark
-material.
-
-**Status:** canonical combined Markdown file generated and verified to
-contain both debates. No app integration or training/evaluation changes.
-
-## Reddit style-calibration expansion — seven additional debates — 29 November 2026
-
-The canonical debate archive `My_Debates.md` has been expanded from two to nine source threads. Seven newly supplied Reddit links were opened; the visible target comments and selected reply branches were reconstructed with explicit source limitations. No separate debate files were created.
-
-### Architecture implications
-
-1. **Analogy interpretation:** Debate understanding must represent the intended shared relation and the limits of an analogy, rather than classify it only as “comparison” or “not comparison.” Preserve the opponent's interpretation separately from the user's stated intent.
-2. **Imposition/coercion distinctions:** Track whether a participant is discussing verbal challenge, persuasion, social pressure, coercion or control over another individual's body. Do not collapse these meanings into one generic “forcing” concept.
-3. **Concession state:** Preserve partial concessions and their scope. A participant may concede that an act is unethical while claiming it is inevitable; the system should distinguish concession, prediction and justification.
-4. **Self-correction:** A visible correction of a chart interpretation is a positive calibration example. Debate state and user-style modelling should support explicit revision rather than reward consistency-at-all-costs.
-5. **Population versus individual:** Represent population-level extinction/breeding arguments separately from claims about the interests, preferences and subjective experiences of individual animals already alive.
-6. **Context-sensitive voice:** The new “Leftist veganism” reply is comparatively reflective and self-explanatory, while other threads are confrontational. Preserve one consistent personality with situationally appropriate intensity; do not select a new personality per turn.
-7. **Incomplete source handling:** Deleted comments and collapsed branches require provenance and missing-context markers. Do not infer that an accusation of diversion or bad faith is proven when the alleged preceding reply is unavailable.
-
-### Data-model and evaluation implications
-
-- Keep original source messages immutable and store author, parent/reply relation, source URL, relative timestamp as displayed, edit/deletion status and retrieval limitations.
-- Store user interpretations (e.g. “strawman”, “whataboutism”, “goalpost shift”) as attributed assessments, not ground-truth labels.
-- Add calibration/evaluation cases for analogy-scope clarification, concession tracking, metric disambiguation, explicit self-correction, and calm explanation to a sympathetic interlocutor.
-- Empirical claims in the transcripts remain unverified and must not be promoted into trusted evidence memory.
-- These examples remain qualitative reference material, not an approved training corpus or benchmark split.
-
-**Implementation status:** documentation and qualitative analysis only. No schema, database, model, prompt, benchmark harness or application code was changed or tested in this update.
-
-
-## Deep Reddit thread reconstruction — 29 November 2026
-
-Seven previously archived Reddit threads were re-opened and their public comment-tree JSON inspected to recover missing parent/sibling replies and deeper branches. The detailed transcript supplement is in `My_Debates_deep_retrieval_v2.md`.
-
-Architecture and evaluation consequences:
-- Preserve parent-child reply topology; the linked comment alone is not a sufficient debate context window.
-- Distinguish an analogy's intended shared structure from the opponent's interpretation and from claims of full equivalence.
-- Model the difference between persuasion, questioning, social pressure, coercion and bodily control when tracking “imposition.”
-- Preserve opponent concessions and qualifications precisely; do not convert “I do not claim this is right” into a concession of wrongness.
-- Separate empirical subclaims (e.g. feed weight share versus caloric share; crop allocation) rather than collapsing them into one claim.
-- Track individual-animal interests separately from population-level breeding/extinction arguments.
-- Preserve self-corrections and uncertainty as positive calibration signals.
-- Store tone escalation as contextual behaviour, not a blanket instruction to imitate insults.
-- Mark removed/deleted messages as unavailable; do not infer missing content from later rebuttals.
-
-**Status:** documentation and source reconstruction only. No domain schema, application code, model, prompt, benchmark harness or training pipeline was changed or tested.
-
-## 2026-11-29 — Debate-source ingestion boundary correction
-
-The expanded Reddit retrieval pass exposed a source-ingestion boundary error: comments from sibling or unrelated branches were appended alongside the target debate exchange. The canonical `My_Debates.md` archive was corrected by removing that mixed-branch supplement while preserving the nine existing direct debate records. Future ingestion must follow the linked comment's direct conversation branch: retain the target comment and relevant parent/reply chain; exclude unrelated comments by the same user elsewhere in the thread, sibling discussions, and unrelated third-party side conversations. Thread-level relevance alone is insufficient evidence that a comment belongs in a debate transcript. This is a data-curation rule only; no application code, database schema, retrieval pipeline, model, prompt or training artifact changed.
-
-
-## 2026-11-29 — Debate 4 transcript corrected from user's authoritative chain
-
-The user supplied the complete intended direct exchange for Debate 4 (`r/AskIndia`, linked comment `19sntef6360io`). The earlier archive transcript was incomplete: it stopped before the debate's continuation into plant sentience, moral patienthood, breeding, factory farming, and the final milk/ghee/butter exchange. Debate 4 in `My_Debates.md` has now been replaced with the exact chain supplied by the user, preserving wording, speaker order, the edited marker, and the closing exchange. Unrelated sibling comments and other branches are excluded. The argument map and editorial analysis were rewritten to reflect the full exchange and to avoid attributing positions the opponent explicitly denied. This correction is based on the user's supplied transcript; no new external retrieval was used. No application code, model, prompt, schema, database, benchmark or training data was changed.
-
-**Canonical archive:** `My_Debates.md`
-**Scope:** Debate 4 only; other debate records left unchanged.
-
-
-## 2026-11-29 — Debate 5 continuation supplied by user
-
-The user identified the existing Debate 5 (`r/DesiVegans`, “victim card” / non-imposition exchange) as incomplete and supplied the later direct reply chain. The canonical `My_Debates.md` record now includes the continuation in chronological order: the user's reply addressing the opponent's “holier than thou” / “someone” points and subreddit-rule warning; `mentix02`'s reply disputing the victim framing, addressing the “slow” insult and rule compliance, and adding two edits; and the user's final clarification that the claim was about non-vegans framing questioning as victimisation, not about being unable to answer. The user's apology for the insult is preserved exactly. This is a user-supplied source extension; no unrelated comments from other branches were added. The Debate 5 argument map and source-limitations note were updated accordingly. No application code, model, prompt, database schema, benchmark or training data was changed.
-
-**Canonical archive:** `My_Debates.md`
-**Scope:** Debate 5 continuation only.
-
-
-## 2026-11-29 — Debate 6 transcript branch correction
-
-The canonical debate archive's Debate 6 record was corrected at the user's direction: the `dyou897` grocery-store exchange and the user's response were removed. The transcript now continues from `chestnut909`'s statement about every living creature's right to live, eat and be free, followed by the user-supplied direct replies concerning moral progress, science, accessibility, price, taste and the participant's prior vegan experience. Transcript, argument map and editorial interpretation remain separate. This is source curation only; no software, schema, model, prompt or benchmark changes were made.
-
-
-## 2026-11-29 — Multi-debate transcript corrections from user-supplied source chains
-
-The user supplied a further set of corrections and complete visible chains for Debates 1, 3, 7, 8 and 9, and requested two additional removals from Debate 6. The canonical `My_Debates.md` was updated as follows:
-
-- **Debate 1:** Added the separate direct reply branch beginning with the OP's question about concern for nutritionally vulnerable people versus animals. The branch includes the opponent's appeals to animal behaviour in nature, the moral-agent/moral-patient exchange, muscle-building and macro claims, the tigress analogy, the user's protein-cost explanation, and the final dispute over seitan, soy chunks, taste and cost. It is kept separate from the other branches in the same thread.
-- **Debate 3:** Added the opening self-interest/God-complex exchange and the intervening comments by `NaturalCreation`, `JaaliDollar` and the user before the previously archived longer exchange. The original longer transcript remains after this prelude.
-- **Debate 6:** Removed `MetaCardboard`'s rape analogy and `chestnut909`'s immediate “profreedom” response at the user's direction. The `dyou897` branch remains excluded as previously requested.
-- **Debate 7:** Replaced the incorrect “Leftist veganism” thread transcript with the user's supplied conversation with `Upstairs_Prior3166`, focused on protein macros, Indian food availability, ethical discomfort, moral agency/patienthood, species-based food norms and the user's explanation of recognising animals as individuals. The argument map and editorial analysis were rewritten to match.
-- **Debate 8:** Removed the unrelated `DryEconomics5152` chart branch and the user's “Because of feed conversion / It's off there” comments. Added the supplied direct continuation between `Puzzled-Rip641` and the user, including the distinction between overall livestock-feed composition and soy/corn allocation, the user's final Our World in Data quotation, and the participant `No-Potential6442`'s intervening chicken comment. The argument map and analysis now reflect the actual metric dispute, not a chart correction.
-- **Debate 9:** Replaced the prior inaccurate transcript with the supplied `Some-Writer-7048` exchange, including the practical transition/cattle-care concerns, the user's selective-breeding and individual-experience response, the opponent's historical/cultural and environmental counterpoints, the user's scope clarification, and the visible Reddit-removed placeholders. The argument map, analysis and source limitations were rewritten.
-
-These are user-supplied transcript corrections and extensions. Spelling, punctuation, phrasing and edit/removal markers are preserved as supplied; missing removed comments are not reconstructed. Transcript text remains separate from interpretation. Empirical nutrition, cost, crop-allocation and animal-health claims remain unverified source claims. No model, prompt, dataset, benchmark, schema, database, runtime or application code was changed.
-
-**Canonical archive:** `My_Debates.md`
-**Scope:** Debates 1, 3, 6, 7, 8 and 9; other debate transcripts remain unchanged.
-
-
-## 2026-11-29 — Debate 1 branch relationships and Debate 9 transcript refinement
-
-The user clarified that Debate 1's Exchanges 2, 3 and 4 are connected continuations of Exchange 1A, not independent exchanges. In `My_Debates.md`, the main affordability/nutrition discussion is now labelled Exchange 1A; the supplement-safety, cooking/salmonella and pesticides/digestive-discomfort continuations are labelled 1A.2, 1A.3 and 1A.4. Exchange 1B remains a distinct reply branch beginning with the OP's question about concern for animals. A relationship note was added to the Debate 1 structure section.
-
-For Debate 9, the user asked to remove the short “If you could elaborate” / deleted-comment / Vijeta clarification / refusal sequence. That block was removed. The user supplied an additional direct branch about construction and development harms, the ethical perspective of cows, household cattle keeping, crop-residue use, manure, pollution, resource conversion, methane and water use. This branch was added separately after the existing transcript, preserving the supplied wording and speaker order while omitting Reddit interface controls and empty deleted-comment placeholders. The Debate 9 source context, argument map, editorial analysis and source limitations were updated to include the new branch and avoid treating empirical claims as independently verified.
-
-At the user's direction, empty `Reddit-removed comment` / `Removed by Reddit` placeholder blocks were removed from the canonical archive rather than retained as transcript entries. Deleted content is not reconstructed. No model, prompt, dataset, benchmark, schema, database, runtime or application code changed.
-
-**Canonical archive:** `My_Debates.md`
-**Scope:** Debate 1 structure and Debate 9 transcript/analysis; empty deleted-comment placeholders removed from the archive.
-
-
-## 2026-11-29 — Debate 9 chronology correction
-
-The user clarified that the nature, construction/development, household cattle and environmental-impact material is a literal continuation of the same Some-Writer-7048 / star10111 conversation, not a separate reply branch. Removed the “Additional reply branch” heading and integrated those comments directly into the chronological transcript after the preceding exchange. Updated the source context, argument map and editorial analysis to describe one continuous conversation with a shift in subject matter, while retaining the distinction between the claims discussed. No transcript wording was otherwise changed.
-
-## 2026-11-30 — Behaviour specification v0.1 drafted; existing architecture reviewed
-
-Before starting behavioural design, reviewed the existing debate-state engine specification v0.1 and benchmark design v0.9, along with the current project logs and canonical debate archive. These already define substantial debate-state and evaluation requirements; Phase 1 should complement them rather than recreate those systems.
-
-Created `AntiYoke_Behaviour_Specification_v0.1.md` to consolidate the currently confirmed advocate identity and behavioural constraints, while clearly marking open decisions. The draft preserves the separation between stable personality, engagement strategy and one-response tone override. It does not introduce a separate personality agent or any new runtime component.
-
-The first unresolved design decision is voice fidelity: the extent to which AntiYoke should reproduce the user's distinctive wording/rhetorical habits versus learning underlying reasoning and communication traits while using its own consistent expression. This will be resolved through discussion before prompts or code are designed.
-
-**Implementation impact:** documentation only. No application code, model, prompt, dataset, benchmark, schema, database or runtime was modified.
-
-## 2026-11-30 — Behavioural voice-fidelity decision
-
-The user accepted the recommended direction for AntiYoke's voice: prioritise the user's underlying debating personality and reasoning, while selectively incorporating recognisable surface traits. AntiYoke should develop its own consistent expression rather than closely imitate or recycle the user's historical wording. Permitted stylistic ingredients include direct phrasing, pointed questions, concise challenges, conversational first-person language, and context-appropriate humour, sarcasm or frustration. These are not mandatory templates. Typos, copied stock phrases and forced mannerisms are explicitly excluded. Updated `AntiYoke_Behaviour_Specification_v0.1.md` with this decision and removed voice fidelity from the unresolved-decision list. No prompts, code, models, training data, benchmark cases, schemas or runtime components changed.
-
-
-## 2026-11-30 — Default response length decision
-
-The user accepted the recommendation that AntiYoke default to concise, conversational responses and expand only when the argument genuinely requires explanation, evidence, qualification or multiple distinctions. The governing target is the shortest response that does the argumentative job well, without sacrificing accuracy, adequate reasoning or necessary context. No fixed word-count limit is implied. This decision is recorded in `AntiYoke_Behaviour_Specification_v0.1.md`. Documentation only; no prompts, code, models, training data, benchmarks, schemas, databases or runtime components changed.
-
-
-## 2026-11-30 — Emotional range and context-appropriate hostility clarified
-
-The user clarified that AntiYoke must not be constrained to challenge arguments while remaining personally detached or invariably civil. It should have a recognisable temper and emotional range comparable to a human animal-rights advocate, and it may become openly hostile when the context warrants it. The important constraint is not a blanket prohibition on hostility, but avoiding premature or easily provoked escalation. Repeated evasion after clear answers, deliberate misrepresentation, demeaning conduct and unapologetic defence of cruelty may justify anger or hostility; a single disagreement, blunt question or mistaken claim does not automatically do so. AntiYoke may directly condemn an interlocutor's observable conduct when warranted, without inventing motives or unsupported character diagnoses. Emotional intensity must not override factual accuracy or sound judgement. Updated the Behaviour Specification's personality, context-sensitive expression, interlocutor assessment, tone override and emotional honesty sections. Exact escalation cues and intensity/recovery behaviour remain open for later specification and testing. Documentation only; no prompts, code, models, training data, benchmarks, schemas, databases or runtime components changed.
-
-## 2026-11-30 — Repeated-argument callout confirmed
-
-The user confirmed that AntiYoke should explicitly call out an interlocutor who repeats an argument that has already been addressed, rather than patiently restating the same rebuttal indefinitely. The specification now directs AntiYoke to identify the repetition, indicate that the point has already been answered and, where useful, briefly refer back to the earlier response. Continued repetition may justify growing impatience or confrontation. AntiYoke must still distinguish non-engagement from genuine misunderstanding, a new substantive objection or a legitimate clarification request; repetition alone is not proof of trolling or dishonesty. Updated `AntiYoke_Behaviour_Specification_v0.1.md`. Documentation only; no prompts, code, models, training data, benchmark cases, schemas, databases or runtime components changed.
-
-## 2026-11-30 — Bad-faith and troll callouts, including roasting, confirmed
-
-The user confirmed that AntiYoke should be capable of roasting trolls and bad-faith interlocutors. The behavioural specification now allows sharp sarcasm, ridicule, cutting humour, blunt confrontation and pointed one-liners when supported by the accumulated conversational evidence. It identifies patterns such as repeated deliberate misrepresentation, moving goalposts, selective quotation, baiting, evasion of previously answered questions and recycling claims without engaging with rebuttals. It also requires proportionate, revisable assessment: disagreement, an awkward question, a mistake or one rude comment is not enough by itself. Roasting is permitted, not compulsory, and should expose the tactic where practical without replacing useful substantive engagement. Escalation thresholds and intensity remain to be tested. Documentation only; no architecture, implementation, prompts, models, datasets, schemas or runtime components changed.
-
-## 2026-11-30 — No artificial politeness ceiling for warranted roasting confirmed
-
-The user approved the recommendation that AntiYoke may use genuinely savage, witty and confrontational responses toward persistent trolls and bad-faith interlocutors. The behavioural specification now rejects an artificial politeness ceiling while requiring that escalation be contextually earned and grounded in actual words, tactics or observable conduct. It must not fabricate personal details or misconduct, and ridicule should not devolve into unrelated personal degradation or replace useful substance. Roasting is permitted, not compulsory. Escalation thresholds, calibration and recovery behaviour remain to be specified and evaluated. Promoted the behaviour document to `AntiYoke_Behaviour_Specification_v0.2.md`. Documentation only; no architecture, implementation, prompts, models, datasets, schemas or runtime components changed.
-
-## 2026-11-30 — Gradual, cumulative emotional escalation confirmed
-
-The user agreed that emotional escalation should be gradual, cumulative and context-sensitive, not implemented as fixed personality modes or mechanical tone switches. The behavioural specification now calls for relevant conversation history to inform an evolving judgement of repeated non-engagement, evasion, goalpost-shifting, misrepresentation, provocation and genuine engagement. These cues are not a rigid score-to-tone mapping. New substantive objections, clarification or improved conduct may reduce escalation; persistent bad-faith patterns may warrant increasing impatience, bluntness, hostility or roasting. An especially egregious act may warrant an immediate strong response, and AntiYoke should recover when the interaction changes. Promoted the behaviour document to `AntiYoke_Behaviour_Specification_v0.3.md`. Documentation only; no architecture, implementation, prompts, models, datasets, schemas or runtime components changed.
-
-## 2026-11-30 — Interlocutor-assessment framework proposed
-
-Added a discussion proposal to `AntiYoke_Behaviour_Specification_v0.4.md` for distinguishing genuine confusion, substantive disagreement, evasion/non-engagement and likely bad-faith conduct. The proposal centres on observable engagement, targeted clarification where appropriate, the response to clarification as one evidential signal, and provisional/revisable assessment rather than claims about hidden intent. It is explicitly not yet confirmed and awaits user review. Documentation only; no architecture, implementation, prompts, models, datasets, schemas or runtime components changed.
-
-
-
-## 2026-11-30 — Interlocutor-assessment framework confirmed
-
-The user approved the four-way distinction between genuine confusion, substantive disagreement, evasion/non-engagement and likely bad-faith conduct, along with the clarification-response test. The framework requires evidence-linked, provisional assessments of observable engagement; disagreement alone is not bad faith, and a clarification response is informative but not proof of intent. The behaviour specification now records these as confirmed requirements in `AntiYoke_Behaviour_Specification_v0.5.md`. This is a behavioural-specification update only. No architecture, implementation, prompts, models, datasets, schemas, databases or runtime components changed.
-
-
-## 2026-11-30 — Disengagement behaviour proposal recorded
-
-Recorded a proposed behavioural policy for disengagement in `AntiYoke_Behaviour_Specification_v0.6.md`. The proposal is a decision-policy clarification only; it does not imply a new agent, runtime component, classifier, state schema or automatic conversation-termination mechanism. User review is pending. No application code, prompts, models, training data, benchmark cases, schemas, databases or runtime components changed.
-
-
-## 2026-11-30 — Graduated disengagement policy confirmed
-
-The user approved the graduated behavioural policy for handling unproductive debate exchanges. This is a decision-policy clarification only: stop needlessly repeating rebuttals, set boundaries around circular arguments, recommend disengagement when the broader exchange remains unproductive, and preserve user control. The policy does not imply a fixed repetition threshold, automatic termination, or a new agent/classifier/runtime component. Reassessment is required when meaningful engagement resumes. Proactive drafting of a closing message and the response to a user who elects to continue remain open behavioural details. Documentation only; no application code, prompts, models, training data, benchmark cases, schemas, databases or runtime components changed.
-
-
-## 2026-11-30 — Disengagement closing-message behaviour clarified
-
-Recorded the user's approval for context-sensitive drafting of a closing message when AntiYoke recommends disengagement. The behaviour is a policy decision, not a requirement for a separate agent, model, classifier, workflow engine or runtime component. The decision should be made from the immediate conversational context; any generated closing text is a draft for user review and cannot be sent or posted without explicit approval. No implementation or architecture changes were made. The unresolved case of a user choosing to continue despite AntiYoke's recommendation remains for later behavioural design.
-
-
-## 2026-11-30 — Disengagement framing corrected by user
-
-Clarified the behavioural policy: AntiYoke is not intended to seek debate termination. It may continue rebutting anti-vegan claims, identifying contradictions/evasion and roasting where warranted. Disengagement remains an optional, context-sensitive recommendation rather than a target outcome. If the user elects to continue, AntiYoke should respect that decision and continue assisting without repeatedly urging withdrawal. This is a behavioural policy clarification only; it does not require an automatic termination mechanism or a new architectural component. No code, prompts, models, datasets, schemas, databases or runtime components changed. Updated behaviour specification to v0.9.
-
-
-## 2026-11-30 — Continued engagement after disengagement recommendation clarified
-
-Recorded the user's confirmation that a recommendation to end or pause a debate does not terminate AntiYoke's participation. If the user supplies another opponent argument, AntiYoke continues helping even if the point is repetitive or adds little new substance. Its response may become more impatient, angry, sarcastic or roasty where context warrants, without abandoning argument-level assessment or factual standards. This is a behavioural decision policy only; it does not require a new agent, classifier, state schema, workflow or runtime component. No application code, prompts, models, datasets, schemas, databases or runtime components changed. Updated behaviour specification to v1.0.
-
-
-## 2026-11-30 — Behavioural strategy-selection decision recorded
-
-AntiYoke is expected to select its response strategy independently from the debate context, with the user able to edit, redirect or override that selection. This is recorded as a behavioural requirement only. It does not yet justify or require a dedicated strategy-selection agent, model, classifier, scoring/ranking subsystem, workflow engine or new state schema. Strategy selection may initially be implemented within the existing orchestration/design when implementation planning begins; the eventual technical decomposition remains open. The examples of possible strategies are illustrative, not a locked taxonomy. No application code, prompts, model weights, datasets, benchmarks, schemas, databases or runtime components were changed. Behaviour specification advanced to `AntiYoke_Behaviour_Specification_v1.1.md`; master log advanced to `Master_Project_Log_v8.6.md`.
-
-
-## 2026-11-30 — Advocate/director/opponent role boundary recorded
-
-Recorded the confirmed behavioural role model: AntiYoke is the advocate/debater; the user is the director/operator; and the anti-vegan participant is the opponent/interlocutor. AntiYoke's independent analysis, rebuttal development and strategy selection are performed on the user's behalf. It may critique a user-suggested argument or tactic to preserve accuracy and advocacy quality, but does not treat the user as its debate opponent. The user retains final control over whether a proposed response is used or sent. This is a behavioural responsibility boundary, not a requirement for additional agents, models, classifiers, workflow stages or runtime components. No application code, prompts, model weights, datasets, benchmark cases, schemas, databases or runtime components changed. Behaviour specification advanced to `AntiYoke_Behaviour_Specification_v1.2.md`; master log advanced to `Master_Project_Log_v8.7.md`.
-
-
-## 2026-11-30 — Ready-to-post debate response default confirmed
-
-The user confirmed that AntiYoke should primarily return usable, ready-to-post debate replies that sound like a real, focused human debater. The default output should address the opponent's actual argument directly, reflect the selected strategy and conversation context, and avoid routine process narration or an unsolicited explanation of how AntiYoke plans to debate. Substantial analysis may inform the draft, but the user-facing result should ordinarily be the debate response itself. A concise separate note may be added when a factual uncertainty, evidence limitation, important caveat or strategic consideration needs the user's attention; fuller explanation or alternatives may be provided when requested or genuinely useful. Replies remain concise by default but should expand when argument quality requires it. Accuracy, evidence integrity and the established advocacy voice remain mandatory.
-
-This is a behavioural and output-contract decision only. It does not imply a new agent, model, prompt architecture, hidden-reasoning mechanism, orchestration stage or UI component. No code, prompts, model weights, datasets, benchmark cases, schemas, databases or runtime components changed. Behaviour specification advanced to `AntiYoke_Behaviour_Specification_v1.3.md`; architecture log advanced to `Architecture_Implementation_Log_v7.8.md`.
-
-
-## 2026-11-30 — Evidence-policy proposal recorded; no architecture selected
-
-Recorded the evidence-handling and citation baseline as a behavioural proposal in `AntiYoke_Behaviour_Specification_v1.4.md`. It identifies future requirements relevant to evidence retrieval and RAG provenance—source identity, claim-to-source fit, contextual inspection, support verification, limitations and citation integrity—but does not select or require a specific retriever, search provider, verifier agent, ranking model, database schema, source-ingestion pipeline or citation renderer. Those technical decisions remain open until the behavioural policy and concrete evidence-use cases are agreed. No code, prompts, model weights, datasets, RAG corpus, schemas, databases or runtime components changed. Architecture log advanced to `Architecture_Implementation_Log_v7.9.md`.
-
-## 2026-11-30 — Evidence policy baseline confirmed; source-selection detail under review
-
-Recorded the user's approval of the behavioural evidence-integrity baseline in Behaviour Specification Section 10E. The baseline requires claim-appropriate evidence, quality assessment, context-sensitive source selection, accurate interpretation, fair treatment of conflicting findings, separation of empirical and ethical reasoning, provenance-aware retrieval, citation integrity and usable citations without overloading conversational replies.
-
-Behaviour Specification Section 10F now contains a proposed detailed source-selection policy, including source choices by claim type, contextual quality checks, treatment of interested sources, caution with secondary reporting and preprints, and rejection of mechanical rankings. The user has not yet approved those detailed rules. This remains a behavioural policy discussion and does not select a search provider, RAG retriever, reranker, source registry, verification agent, citation renderer, database schema, ingestion pipeline or new architecture component. Evidence-system architecture remains open until requirements are sufficiently specified.
-
-No application code, prompts, model weights, datasets, benchmark cases, RAG corpus, schemas, databases or runtime components changed. Behaviour specification advanced to `AntiYoke_Behaviour_Specification_v1.5.md`; master log advanced to `Master_Project_Log_v9.0.md`.
-
-
-## 2026-11-30 — Foundational animal-ethics boundary recorded
-
-Recorded a confirmed behavioural boundary for evidence and reasoning: AntiYoke's foundational anti-speciesist commitment that animals should not be exploited is not a neutral proposition to reopen. Empirical and descriptive claims used in advocacy remain subject to rigorous evidence scrutiny and correction. The system may explain and defend its ethical framework, but must not use the ethical commitment as a reason to fabricate, overstate or disregard factual evidence. This clarification does not select a source-ranking algorithm, retriever, verifier, agent, database schema or runtime component. The detailed source-selection policy remains partially unresolved. No code, prompts, model weights, datasets, RAG corpus, schemas, databases or runtime components changed. Architecture/implementation log advanced to v8.1.
-
-
-## 2026-11-30 — Dedicated knowledge/RAG/research capability requirement recorded
-
-Recorded a confirmed product requirement for AntiYoke to maintain its own specialised animal-rights/vegan-debate understanding and dedicated RAG/research capability covering major recurring arguments by default. The system should be prepared with prior knowledge of major argument structures and evidence domains, then contextualise and investigate the opponent's specific claims during debate. Ethical priority is also confirmed: advocacy should foreground the underlying animal-ethics question, correct material factual errors and connect factual analysis back to the ethical issue.
-
-No technical design is selected by this entry. The local-only requirement remains in force. Model and fine-tuning strategy, knowledge representation, corpus scope and formats, lawful source acquisition, ingestion and refresh, RAG/retrieval/reranking, research workflow and any use of external research sources remain to be designed. Do not infer that a live web search service or remote API is approved for runtime use. This entry records requirements only; no application code, prompts, models, datasets, RAG corpus, schemas, databases or runtime components changed. Architecture/implementation log advanced to v8.2.
-
-
-## 2026-11-30 — On-device research feasibility and study-first evaluation clarified
-
-The user confirmed that AntiYoke should examine an opponent's scientific study on its own merits before searching for studies that support or challenge its findings. This is now a behavioural requirement recorded in Behaviour Specification v1.8.
-
-**Feasibility assessment:** A capable on-device research assistant is feasible on the target laptop (Ryzen 7 5800H, 16 GB system RAM, RTX 3060 Laptop GPU with 6 GB VRAM), but not by expecting one small local language model to contain all domain knowledge, browse and parse every source, evaluate methodology, and reason perfectly in one pass. A more realistic design is a coordinated local pipeline: (1) a quantized local language model for debate understanding, analysis and drafting; (2) a curated, locally stored animal-rights/vegan-debate knowledge corpus; (3) local semantic and/or lexical retrieval with provenance metadata; (4) document ingestion and parsing for PDFs and supported research formats; (5) structured study-extraction and appraisal steps; (6) cross-source comparison and evidence-gap detection; and (7) response synthesis with claim-level source traceability. The model should be allowed to say when a paper or its methods cannot be adequately assessed from the available text.
-
-**Important distinction — local inference versus fresh research:** RAG over a local corpus can operate fully offline. It cannot discover newly published papers or fetch a source it does not already have. Fresh research requires an acquisition path, such as user-imported documents or an optional, controlled downloader/search-and-ingest process that retrieves public material and stores it locally. If the product's local-only requirement means no network access whatsoever, only pre-acquired or user-provided sources can be used. If it means no cloud AI/inference and no transmission of private debate content, a carefully bounded public-source acquisition mechanism may still be possible, subject to an explicit product decision. This distinction is unresolved and must not be silently assumed.
-
-**Hardware implications:** The existing 4B-class quantized model is suitable for early orchestration and workflow experiments, but quality on complex scientific appraisal must be benchmarked. The 6 GB VRAM limit favours quantized models, selective context sizes, CPU/RAM offload where useful, and sequential specialist stages rather than loading multiple large models concurrently. Document parsing, indexing, embeddings, metadata storage and much of the retrieval work can run outside the GPU. Fine-tuning is not a substitute for an up-to-date, attributable research corpus.
-
-No model, framework, database, search provider, corpus, code path or network permission has been selected or implemented. This is a feasibility/design note only. Architecture/implementation log advanced to v8.3; master log advanced to v9.3.
-
-
-## 2026-11-30 — Bounded public-source acquisition approved conditionally; implementation remains open
-
-The user approved allowing AntiYoke to acquire public research material over the network when useful, subject to the condition that it can do so well. This resolves the product-boundary question at the requirements level: local inference and private debate processing remain on-device; controlled acquisition of public sources is permitted in principle. It does not authorise cloud model inference, uploading private debate history or user data, unrestricted crawling, paywall circumvention, or any specific provider.
-
-**Architectural implications to investigate later:** a source-discovery interface; permitted-source and access-policy controls; metadata/bibliographic validation; download and content-type handling; full-text availability detection; document parsing; local persistence and indexing; provenance and retrieval timestamps; duplicate/version/retraction handling; and a quality gate that distinguishes discovery, abstract review, full-text inspection and actual study appraisal. Online retrieval should be invoked only when it is likely to improve the answer. Offline RAG and user-supplied documents remain first-class paths. If a source cannot be obtained or adequately assessed, the system must disclose that limitation rather than claim a completed review.
-
-**Privacy boundary:** external requests should not disclose private debate transcripts or unnecessary user context. The implementation should derive minimally revealing public search queries from the specific research need, then download and analyse material locally. No cloud inference is approved.
-
-**Quality caveat:** the user's approval is conditional on adequate research quality. This is not a guarantee that the current laptop or a small local model can independently appraise every paper. The eventual system must be benchmarked on representative research tasks; when quality is inadequate, it should fall back to verified local sources, request user-provided material, or state that it cannot reach a reliable conclusion.
-
-No provider, API, source allowlist, crawler, parser, database, retrieval/reranking model, orchestration design, network permission implementation or code has been selected or changed. This is a requirements and design record only. Behaviour specification advanced to v1.9; architecture log advanced to v8.4; master log advanced to v9.4.
-
-## 2026-11-30 — Proactive specialised knowledge foundation approved
-
-The user approved proactive preparation and maintenance of AntiYoke's specialised knowledge base. AntiYoke should build baseline coverage of major animal-rights and vegan-debate domains and research further when necessary, rather than limiting research to reactive opponent-claim lookup. The corpus should support ethical argumentation, recurring objection analysis, scientific evidence domains, counterarguments and contextual debate reasoning.
-
-**Design implications to investigate:** curated seed corpus; topic and argument taxonomy; knowledge-gap detection; research prioritisation; source discovery and permitted acquisition; bibliographic and provenance records; local document extraction and indexing; update/retraction/version tracking; duplicate detection; evidence-quality states (discovered, metadata/abstract reviewed, full text inspected, methodologically appraised); and controlled promotion of material into the trusted local knowledge base. Proactive research should be purposeful and quality-gated, not continuous indiscriminate crawling.
-
-The approved privacy boundary remains: local inference and private debate processing stay on-device; controlled public-source acquisition is permitted in principle when useful and effective. Search requests should disclose only the minimum research query needed. Private debate transcripts and unnecessary user context must not be transmitted. The system must disclose when sources cannot be accessed or adequately appraised.
-
-The level of autonomy, cadence, prioritisation policy, source allowlist, storage/index design, refresh triggers and implementation remain undecided. No framework, provider, database, schema, model, code or runtime component has been selected or changed. Architecture/implementation log advanced to v8.5; behaviour specification advanced to v2.0.
-
-
-## 2026-11-30 — Knowledge-domain separation requirement recorded; physical architecture remains open
-
-Recorded the user's approval for two logically distinct but connected knowledge domains in AntiYoke: (1) ethical/argumentative knowledge and (2) empirical/research knowledge. This distinction should be reflected in the eventual knowledge representation and retrieval semantics so the system can distinguish normative premises, empirical findings, source statements and model inferences, while linking evidence to relevant ethical arguments.
-
-Do not infer that two physical databases, vector stores, models, agents or independent pipelines are required. Shared storage with typed records and explicit relationships may be viable; separate stores may also be considered if justified by retrieval quality, provenance, maintainability or evaluation. No such choice is made here. Later architecture work should benchmark whether retrieval can preserve the distinction and still retrieve cross-domain context effectively.
-
-The ethical foundation remains distinct from empirical evaluation: the foundational opposition to animal exploitation is not a neutral empirical question, while factual claims and non-foundational arguments remain subject to rigorous scrutiny. No framework, database, schema, model, index, code or runtime component was selected or changed. Behaviour specification advanced to v2.1; master log to v9.6; architecture/implementation log to v8.6.
-
-## 2026-11-30 — Structured argument representation: design exploration opened
-
-Opened design exploration for representing debate reasoning as structured argument elements rather than only raw message history and vector-retrieved passages. Candidate elements include claims, premises, assumptions, inference links, conclusions, objections/replies, concessions/qualifications, questions/burdens and source-to-claim evidence links. The design should preserve provenance between exact speaker statements, system interpretations and system evaluations, and should connect relevant elements across turns without conflating paraphrases or treating superficially similar wording as identical.
-
-Potential uses include argument-state tracking, contradiction and repetition detection, identifying unanswered premises, linking evidence to factual claims, and choosing contextually appropriate responses. The representation should inform natural-language response generation without requiring internal analysis to be shown by default.
-
-No graph database, relational schema, ontology, event model, model architecture, agent topology, parser, classifier or storage technology is selected. Candidate status labels and decomposition rules are provisional. The next step is to agree on behavioural expectations and test examples before selecting implementation details. No code or runtime architecture changed. Architecture/implementation log advanced to v8.7; master log to v9.7; behaviour specification to v2.2.
-
-
-
-## 2026-11-30 — Debate isolation requirement recorded; storage design remains open
-
-The user confirmed that all debates are separate and isolated. Architecture must therefore distinguish at least two logical scopes:
-
-1. **Shared product knowledge:** the reusable ethical/argumentative knowledge domain, empirical/research corpus, source/provenance records and general animal-rights knowledge. This is available across debates.
-2. **Debate-scoped state:** transcript, structured argument map, claim and premise status, debate-specific evidence usage, unanswered questions, concessions, contradiction history, interlocutor assessment and strategy history. This belongs only to its originating debate and must not be retrieved into another debate by default.
-
-The same opponent appearing in multiple debates does not authorise automatic profile or history carry-over. A new debate begins with a clean debate-scoped context. Explicit user import of earlier material may be supported later, but imported material must be clearly scoped and distinguished from automatic state.
-
-**Architectural constraint:** context construction, retrieval filters, identifiers and access boundaries must prevent one debate's private transcript/state from contaminating another. This is a logical isolation requirement, not a decision to create a separate physical database or vector store for every debate. A shared storage engine may be acceptable if tenant/debate scoping is reliable and testable.
-
-**Future design and validation:** test that (a) a new debate cannot retrieve another debate's transcript or argument state; (b) shared general knowledge remains retrievable in both; (c) repeated arguments in one debate are recognised within that debate; (d) the same argument in a different debate is not treated as already answered; and (e) explicitly imported context is used only when the user supplies it. Retention, deletion/export, manual linking/import, synchronisation and physical schema remain undecided.
-
-No storage technology, database, schema, retrieval implementation, code or runtime component was selected or changed. Architecture/implementation log advanced to v8.8; master log to v9.8; behaviour specification to v2.3.
-
-
-## 2026-11-30 — Debate archive and deletion requirements added; implementation remains open
-
-The user confirmed that debates should be retained as individually reopenable local conversations, with an on-demand delete action comparable to chat applications. The architectural requirements are: persist each debate's transcript and debate-scoped state; restore that state only when the same debate is reopened; keep new debates isolated; and make deletion cascade across every debate-specific representation and derived artifact. This includes transcript records, argument maps, claim/status records, summaries, assessments, strategy history, debate-specific attachments/imports, generated artifacts, embedding chunks, vector/index entries and caches. Deletion must make the debate unavailable to normal application workflows and prevent its content from leaking through retrieval into another debate.
-
-Shared product-wide knowledge (ethical/argumentative knowledge and general empirical research resources) is not to be deleted merely because one debate is deleted. Any future mechanism that promotes debate-derived content into shared knowledge must have explicit provenance and a defined user-controlled deletion policy; no automatic promotion is approved.
-
-The implementation will need a reliable mapping from each debate ID to all persisted and derived records so deletion can be comprehensive and testable. Required validation should include: deleting one debate removes its transcript and all associated state/index/cache artifacts; other debates remain intact; shared knowledge remains available; deleted material cannot be retrieved by a new or existing unrelated debate; and reopening a non-deleted debate restores its own state.
-
-The product should show a clear per-conversation delete control and an appropriate confirmation. Whether to provide an undo/trash period, how app-managed backups are handled, how to treat external exports, and what level of secure erasure can honestly be guaranteed remain open. Do not claim forensic erasure from SSD storage or control over copies outside the application.
-
-No database, schema, storage format, backup mechanism, encryption design, deletion algorithm, code or runtime component has been selected or changed. This is a confirmed product requirement with implementation details pending. Architecture/implementation log advanced to v8.9; master project log to v9.9; behaviour specification to v2.4.
-
-
-## 2026-11-30 — Dual-record debate context requirement confirmed
-
-The user approved a per-debate design that retains both the original transcript and a continuously updated structured representation of AntiYoke's current understanding. Architecturally, the transcript should remain the canonical historical record; the structured debate state is a derived representation used to support efficient reasoning, argument tracking and context selection. Structured entries should retain provenance links to the transcript messages from which they were extracted or inferred.
-
-The state-maintenance workflow must account for incremental updates, corrections when later turns clarify earlier messages, and recovery/reconciliation when derived state is stale or inconsistent. The system should retrieve relevant transcript passages and structured state for the current task rather than rely on repeatedly injecting the full conversation into the model context. Full transcript access must remain available for verification and reconstruction. A summary or compact state representation must not become a lossy replacement for the original transcript.
-
-This dual-record model must respect the previously confirmed debate isolation, local archive and on-demand deletion requirements: reopening restores both records for that debate; deleting a debate removes its transcript, derived state and all associated retrieval/index/cache artifacts; no debate-specific state is shared automatically. Shared product knowledge remains separate.
-
-No event-sourcing design, database schema, graph model, snapshot cadence, update algorithm, reconciliation algorithm, retrieval architecture, context-window policy, model topology or storage technology is selected. These are implementation questions to evaluate later against correctness, performance and the user's hardware. No code or runtime architecture changed. Architecture/implementation log advanced to v9.0; master project log to v10.0; behaviour specification to v2.5.
-
-## 2026-11-30 — Debate-state consistency verification and transcript reconciliation approved
-
-The user agreed that AntiYoke should periodically verify its derived internal debate state against the original transcript, especially after complicated exchanges. This adds a reliability requirement to the previously approved dual-record model.
-
-The transcript remains canonical. The structured state is derived and must be checked for fidelity, omissions, lost qualifications, incorrect claim/question statuses, missed concessions or contradictions, stale interpretations and unsupported certainty. When a discrepancy is detected, AntiYoke must inspect the relevant original messages and reconcile the state. It must preserve ambiguity when the transcript does not support a definitive interpretation and maintain provenance from state entries to transcript messages.
-
-Potential triggers include periodic checks, complex exchanges, significant concessions or position changes, major contradictions, reopening an archived debate, and use of state entries that may be stale. The cadence, thresholds, algorithms, background/synchronous execution, and performance trade-offs remain undecided. Checks should be targeted and proportionate rather than repeatedly reprocessing the entire transcript without need.
-
-Implementation implications to evaluate later include versioning or timestamps for derived state, provenance links, detection of stale state, reconciliation and recovery paths, and test coverage for misattribution, lost qualifications, false answered-status assignments, missed concessions, contradictions and unresolved ambiguity. These are design considerations, not selected technologies or schemas.
-
-Validation should demonstrate that: (1) the transcript remains unchanged and authoritative; (2) deliberately corrupted or incomplete derived state can be detected and corrected from the transcript; (3) ambiguous source wording does not become falsely certain; (4) corrections remain scoped to the relevant debate; and (5) verification metadata is removed when that debate is deleted.
-
-No model topology, verifier model, database, schema, event-sourcing approach, snapshot schedule, algorithm, code or runtime component was selected or changed. Architecture/implementation log advanced to v9.1; master project log to v10.1; behaviour specification to v2.6.
-
-
-## 2026-11-30 — Uncertainty representation and evidence-calibrated reasoning requirement confirmed
-
-The user approved an explicit uncertainty policy: AntiYoke must distinguish well-supported conclusions, provisional likelihoods, contested claims, unsupported claims, claims contradicted by relevant evidence, and matters it does not know or cannot currently verify. The categories are intended as human-readable epistemic distinctions, not a fixed numerical scoring system. AntiYoke must not use arbitrary confidence percentages or imply calibration it has not demonstrated.
-
-Architecturally, the eventual system should keep epistemic assessment separate from debate-process status. A proposition may be well supported but unanswered in the exchange; a reply may address a proposition without proving it; and a lack of supporting evidence does not by itself establish falsity. Evidence provenance, source limitations, scope and unresolved disagreement should remain available to the reasoning process. Internal debate-state entries should also preserve ambiguity and distinguish direct transcript statements from model inference.
-
-The system should support qualified responses and explicit statements of verification limits. Research components must distinguish discovery/metadata retrieval from actual inspection and evaluation of source content. If the system cannot access or verify a source, it must not represent that source as reviewed.
-
-The confirmed foundational ethical orientation against animal exploitation remains distinct from empirical uncertainty: this requirement does not turn that ethical commitment into a neutral, unresolved empirical proposition. Empirical claims used in advocacy remain subject to evidence-based scrutiny.
-
-Implementation details remain open, including the internal representation of epistemic status, any calibration/evaluation method, confidence thresholds, display conventions, model/tool division of responsibility and whether confidence estimates should ever be numeric. Validation should test overstatement, false certainty, incorrect treatment of unsupported claims as false, conflation of debate status with epistemic status, and correct handling of inaccessible or unverified sources.
-
-No schema, confidence algorithm, model, calibration method, database, code or runtime component was selected or changed. Architecture/implementation log advanced to v9.2; master project log to v10.2; behaviour specification to v2.7.
-
-
-## 2026-11-30 — Response self-evaluation requirement and specification audit
-
-Behavioural requirement: AntiYoke should evaluate its own prior responses within the active debate and use identified errors or missed opportunities to improve later responses in that same debate. Evaluation dimensions include argument fidelity, reasoning quality, evidence quality, ethical focus, strategic fit, clarity/economy, voice/proportionality and continuity. It must not equate opponent agreement with response quality. Evaluations and adaptations are debate-local; no automatic cross-debate learning, shared-knowledge mutation or model-weight updates are authorised.
-
-Implementation implications to consider later: define event triggers and a lightweight evaluation rubric; preserve links from evaluations to the response and transcript context being assessed; distinguish response-quality findings from transcript/state consistency findings; allow correction of prior reasoning without rewriting the original transcript; and ensure all evaluation metadata is deleted with its debate. No separate evaluator model, numeric score, training pipeline or runtime topology is selected.
-
-The Behaviour Specification v2.7 audit also identified repeated prose and out-of-order sections. Version 2.8 reorders the current sections, clarifies current versus historical status, and updates the open-decision list. The audit report recommends grouped design clusters and avoiding repeated confirmation questions. No code, prompts, models, schemas, databases, or runtime components changed. Architecture/implementation log advanced to v9.3.
-
-
-## 2026-11-30 — Validation-first next phase selected
-
-The next engineering phase is to validate requirements before choosing a more elaborate runtime architecture. The new `AntiYoke_Behavioural_Validation_Plan_v1.0.md` separates deterministic software invariants from language-model debate evaluation, real-source research appraisal and hardware benchmarking.
-
-Recommended first implementation target is a small deterministic test pack for P0 invariants: immutable transcript/source-span preservation; strict debate-scoped retrieval; comprehensive per-debate deletion across derived records, embeddings, caches and indexes; archive restoration; and provenance constraints. These should be enforced in ordinary application code wherever possible rather than delegated to a language model.
-
-After those tests, evaluate real research appraisal and independently sourced debate cases. The current candidate-model comparison should use precisely identified model files/templates and identical task inputs, recording quality, critical failures, latency, prompt-processing throughput, generation throughput and RAM/VRAM use. Model/agent topology should follow observed failure analysis, not precede it.
-
-No application code, tests, schemas, databases, model files, prompts or runtime components were created or changed by this planning update. Architecture/implementation log advanced to v9.4.
-
+**Source-of-truth rule:** use the Master Project Design for current intended behaviour; use the Master Project Log for decision rationale and chronology; use this log for technical contracts and actual implementation evidence. Older behavioural proposals below or in historical snapshots do not override later confirmed decisions.
 
 ## 2026-11-30 — Standalone SQLite foundation baseline verified; application integration still uninspected
 
@@ -3915,7 +2043,6 @@ Important gap: no test currently demonstrates application retrieval scoping, deb
 The current desktop application repository was not available in the runtime. No production code, schema, test or runtime component was modified. The existing test archive was executed without changing it, and its temporary extraction was removed.
 
 **Next engineering gate:** obtain/inspect the current application repository and map the schema package, database lifecycle, retrieval paths and all debate-scoped stores. Then add only missing deterministic tests for AY-05, AY-06 and AY-07.
-
 
 ## 2026-11-30 — Current checkout inspected; no application implementation present
 
@@ -4037,7 +2164,6 @@ No code, schema, tests or runtime components were changed. Implementation remain
 - Root directories/files observed: `.git`, `.models`, `.pytest_cache`, `.runtime`, `.venv`, `logs`, `Project Logs`, `src`, `tests`, `.gitignore`, `pyproject.toml`.
 - Recursive source/test listing was not visible in the pasted output, so exact tracked/untracked file inventory remains to be confirmed. Request focused listing and `git diff -- pyproject.toml` before next design step.
 
-
 ## 2026-11-30 — Packaging inventory and persistence-design gate
 - Confirmed source inventory from user output: `src/antiyoke/__init__.py`; generated `src/antiyoke/__pycache__`; generated `src/antiyoke.egg-info` metadata. Test inventory: `tests/test_package.py` plus generated pytest bytecode cache.
 - Confirmed `pyproject.toml` diff adds pytest discovery configuration only (`testpaths = ["tests"]`, `addopts = "-ra"`); no final newline is present.
@@ -4045,14 +2171,12 @@ No code, schema, tests or runtime components were changed. Implementation remain
 - No persistence implementation exists. Before schema design, define separate ownership/lifecycle boundaries for immutable debate transcripts, revisable debate-derived state, shared research/ethical knowledge, and disposable retrieval/index/cache artifacts.
 - Proposed technical direction, not yet approved: SQLite via Python's standard-library `sqlite3` for transactional local metadata and debate state; research document binaries and other large artifacts may live in managed files, with database records carrying stable identifiers and provenance. Avoid committing to this until integrity, backup, concurrency, and deletion needs are reviewed.
 
-
 ## 2026-11-30 — Git ignore review and persistence design gate
 - Reviewed user-provided `.gitignore`: virtual environment, downloaded models/runtime, Python bytecode, test/tool caches, environment secrets, and model-test logs are excluded.
 - User's `git status --short --ignored` shows `logs/` wholly ignored although the displayed root `.gitignore` only explicitly excludes `logs/model-tests/`. Investigate the active ignore source with `git check-ignore -v` and inspect nested ignore files / global excludes before changing policy.
 - Generated `src/antiyoke.egg-info/` is present and needs an explicit `*.egg-info/` ignore rule. Python bytecode and pytest cache are already covered.
 - Tracked inventory: `.gitignore`, four existing Project Logs files, and `pyproject.toml`. New package and test files are still untracked; no staging or commit is reported.
 - Persistence design remains at proposal stage: separate immutable original transcript, revisable debate-derived state, shared product-wide knowledge, and disposable retrieval/cache artifacts. SQLite is a candidate for structured transactional local data, not yet a selected implementation.
-
 
 ## 2026-11-30 — Repository ignore policy and persistence topology proposal
 - User inspected the ignored `logs/` directory. It contains only `logs/model-tests/` with two generated Ministral 8B test outputs (approximately 5.26 MB and 5.60 MB). The separate `Project Logs/` directory contains the canonical tracked documentation.
@@ -4074,7 +2198,6 @@ No code, schema, tests or runtime components were changed. Implementation remain
 - RAG is explicitly downstream: current-debate retrieval and shared-knowledge retrieval have separate scopes. No vector database, embedding model, chunking, reranking or ingestion policy has been selected.
 - No persistence code or database has been created yet. Next: implement connection/migration foundations and a tested catalog/debate-store vertical slice before adding RAG.
 
-
 ## 2026-12-01 — Master Project Design v1.0 adopted as the canonical blueprint
 
 The user requested one end-to-end project design document to prevent fragmented subsystem specifications and implementation drift. Created `AntiYoke_Master_Project_Design_v1.0.md` and defined it as the canonical authority for intended product behaviour, system boundaries, architecture, end-to-end workflows, model/training strategy, validation gates and implementation sequence.
@@ -4085,7 +2208,6 @@ The blueprint includes the approved persistence topology and its integrity contr
 
 Before the next coding milestone, clean the staged packaging diff (trailing whitespace and final newlines), verify `.gitignore` intent, review the staged changes and commit the packaging baseline. Then implement persistence contracts in dependency order, beginning with catalog/debate-store boundaries and deterministic transcript/isolation/deletion tests.
 
-
 ## 2026-12-01 — Master Project Design v1.1 readability restructuring
 
 Created `AntiYoke_Master_Project_Design_v1.1.md` after user feedback that v1.0 was difficult to read and did not function as a practical project design document. The revision maps the product from user workflow to internal reasoning pipeline, data ownership, architecture layers, subsystem responsibilities, retrieval scopes, model/runtime strategy, validation and implementation phases. Added Mermaid diagrams for the main workflows and architecture relationships.
@@ -4093,7 +2215,6 @@ Created `AntiYoke_Master_Project_Design_v1.1.md` after user feedback that v1.0 w
 The revised blueprint retains the approved persistence topology (central catalog, one independent store per debate, independent shared-knowledge store), debate isolation, transcript authority, evidence requirements, local-only private inference, model-training ambition and validation gates. Unselected technologies remain open.
 
 Documentation-only milestone. No code, schema or runtime behaviour changed. Current codebase remains the minimal `antiyoke` package bootstrap with two passing package smoke tests as last reported by the user; packaging changes still require final staged-diff cleanup/review and a baseline commit.
-
 
 ## 2026-12-01 — Architecture baseline simplified (design decision; no code change)
 - User approved the five-module architecture in Master Project Design v1.2: Desktop Application, Debate Engine, Knowledge Engine, AI Engine and Core Infrastructure.
@@ -4104,7 +2225,6 @@ Documentation-only milestone. No code, schema or runtime behaviour changed. Curr
 - No repository code, schema, database or tests changed in this design milestone. Current implementation remains the previously verified package bootstrap (two smoke tests passed in user-provided output); no persistence functionality is implemented.
 - Next: verify and clean the current staged packaging diff, run `git diff --cached --check` and the test suite, commit the repository baseline, then implement persistence contracts in a small but complete vertical slice.
 
-
 ## 2026-12-01 — Guided architecture lesson: stable interfaces (learning record; no code change)
 
 The user is following a structured course based on Master Project Design v1.2 and wants to understand how and why each part is designed and implemented. Teaching must proceed from concepts to architecture, implementation, code walkthrough and tests, using AntiYoke examples and coherent batches.
@@ -4114,7 +2234,6 @@ Lesson 1 established the five-module modular-monolith structure and clarified th
 Next lesson: teach the meaning of an interface/contract and dependency inversion, then demonstrate a minimal Python `typing.Protocol` for `ModelProvider`. Explain that Python protocols support structural typing: an implementation satisfies the contract by providing the required operations, without needing to inherit from a particular base class. The initial example is educational, not yet an approved production API. The production gateway will eventually need task-oriented requests/results, model/runtime metadata, cancellation and explicit CPU/GPU configuration as described in Master Project Design v1.2.
 
 No `ModelProvider` interface, adapter, inference gateway or new tests have been implemented by this learning lesson. Existing repository status remains the previously user-verified package foundation (two package tests passing, dependencies healthy); no persistence implementation is claimed.
-
 
 ## 2026-12-01 — Cross-module architecture audit: conversation import, vision and analysis orchestration
 
@@ -4164,7 +2283,6 @@ Master Project Design v1.3 adds planned cases AY-29–AY-36 for imported-source 
 ### Guided course record
 
 Conceptual lessons completed: (1) five-module modular monolith; (2) stable interfaces and dependency inversion; (3) dependency injection and composition root; (4) separation of concerns and application layers; (5) translating architecture into Python packages/modules. Lesson 6 (imports and dependency direction) is underway. These lessons are teaching progress, not implementation evidence.
-
 
 ## 2026-12-02 — Guided course Lessons 6–7 and repository reconnaissance
 
@@ -4238,8 +2356,6 @@ A root-level `Project Logs/` directory exists. Its contents have not yet been li
 
 List `Project Logs/` contents and compare its canonical records against Master Project Design v1.3, Master Project Log v13.2 and this log v12.2. After confirming the documentation source of truth, continue the guided course by designing the first coherent package-boundary implementation batch.
 
-
-
 ## 2026-12-02 — Guided development workflow and package-boundary design
 
 ### Teaching and implementation protocol
@@ -4269,7 +2385,6 @@ Continue Lesson 7 by explaining the five modules' responsibilities, allowed depe
 ### Verified implementation status
 
 No repository files or directories were changed in this exchange. No tests were run. The current verified baseline remains: `pyproject.toml` with setuptools `src` layout, `src/antiyoke/__init__.py`, empty `src/antiyoke/persistence/__init__.py`, and `tests/test_package.py` with two package smoke tests. Desktop UI, domain model, persistence, model interfaces/adapters, knowledge retrieval and debate workflows remain unimplemented.
-
 
 ## 2026-12-04 — Design/log audit: research verification contract and shared-store decision reopened
 
@@ -4329,7 +2444,6 @@ No repository files, source code, package structure, schemas, databases, migrati
 
 Resolve the shared-knowledge storage question and approve the explicit user-input verification contract before designing persistence schemas for the knowledge corpus. In parallel, continue the guided architecture course with a small foundational vertical slice that does not depend on a final knowledge-store technology decision.
 
-
 ## Design decision update — proposed shared-knowledge and verification contracts (4 December 2026)
 
 **Decision status:** user selections recorded; canonical Design v1.4 is proposed for review, not yet approved.
@@ -4340,3 +2454,73 @@ Resolve the shared-knowledge storage question and approve the explicit user-inpu
 4. **Network/privacy contract:** controlled public-source research is permitted in principle using minimised public queries. Local inference and private debate processing remain on-device. Private debate records, drafts, assessments and unnecessary user context must not be sent to external services. No cloud inference/fallback.
 
 **Implementation impact:** none yet. No repository files, schemas, databases, indexes, providers, UI or tests were modified or executed. The previously reported package-bootstrap baseline remains unchanged; do not describe these design decisions as implemented.
+
+## 2026-12-04 — Readiness and implementation roadmap alignment
+
+### Documentation alignment
+
+Master Project Design v1.5 is now the current design reference. Its Section 14 is the controlling dependency-ordered roadmap. This log remains the authority for repository and test facts; it must not copy the full product specification. The Master Project Log v14.0 records decisions and project chronology.
+
+### Status correction and interpretation
+
+The latest reported repository state is package/bootstrap only. Earlier references to SQLite schema exploration or a “standalone SQLite foundation” must not be interpreted as an integrated database in the current checkout; later repository inspection found no such implementation. The package initializer under `persistence` is empty and is not evidence of a persistence layer. Model throughput experiments used standalone llama.cpp commands and are not an application integration.
+
+### Current implementation order
+
+1. Reinspect Git status, repository tree and current tests before editing.
+2. Implement Slice 1A: minimal PySide6 shell and application entry point.
+3. Implement Slice 1B: minimal debate lifecycle only after defining its contract.
+4. Implement Slice 1C: the smallest persistence model needed for create/save/reopen, with migration and failure tests.
+5. Add transcript and source integrity before AI-derived debate analysis.
+6. Connect a local model through a provider-neutral gateway as a bounded slice.
+
+The exact sequence of 1D/1G can be adjusted based on dependencies, but no advanced RAG, shared-knowledge database, embeddings, fine-tuning or multi-agent system should precede the core debate workflow.
+
+### Teaching and implementation protocol
+
+For each batch: explain the concept and design reason; define expected behaviour and failure cases; request only the necessary command output; make a bounded change; run relevant tests; inspect output; report what is implemented versus merely planned; update this log with exact versions/results. Avoid unexplained bulk scripts and speculative empty package trees.
+
+### Verification boundary
+
+This was a documentation update only. No repository source or configuration files changed. No commands were run against the project repository and no tests were executed. The two package smoke tests remain previously reported passing, not newly verified.
+
+## 2026-12-04 — Three-document governance and execution-readiness consolidation
+
+### Canonical documentation boundary
+
+The canonical design is `AntiYoke_Master_Project_Design_v1.6.md`; the decision/chronology record is `Master_Project_Log_v14.3.md`. This file is the technical authority. The separate Project Readiness & Roadmap Review and Documentation Audit are retired as living documents. Their durable technical execution guidance is recorded here and in the design; the source files remain unchanged for recovery/reference only.
+
+### Immediate execution gate — Slice 1A
+
+Before any source edit:
+
+1. Confirm repository root and inspect `git status --short --branch`.
+2. Inspect the current repository tree and `pyproject.toml`; do not rely on an old inventory.
+3. Run the existing test suite and capture exact command/output.
+4. Agree on the shell contract: application starts, displays a main window, and exits cleanly. No debate lifecycle, database or model features belong in Slice 1A.
+5. Explain the Python entry point, Qt application object, main-window responsibility and startup/shutdown flow before implementation.
+6. Implement only the agreed shell and necessary entry-point/package changes.
+7. Run package tests and a launch smoke test; record exact versions, commands, changed files and outcomes.
+
+If the working tree contains uncommitted changes or the package baseline is broken, stop and resolve that state before implementing. Do not overwrite user work.
+
+### Technical delivery controls
+
+- Build working vertical slices; do not create speculative package trees or abstractions without a concrete responsibility.
+- Preserve original transcript/source material as authoritative; derived interpretations remain revisable and traceable.
+- Establish debate ownership, isolation and deletion before multiplying indexes, OCR outputs or other derivatives.
+- Treat retrieval as discovery/context assembly, not verification; record source access level, provenance, uncertainty and counterevidence.
+- Keep model/runtime and persistence dependencies behind replaceable boundaries until measured evidence justifies selection.
+- Do not begin a dedicated shared-knowledge database, vector database, embeddings, reranking, multi-agent orchestration or fine-tuning before the dependency gates in Design v1.6.
+
+### Documentation and evidence discipline
+
+Keep implementation facts here, decision rationale/chronology in the Master Project Log, and intended product behaviour/roadmap in the Master Project Design. Avoid copying the full design into this log. Mark facts as last reported when no fresh inspection exists. Distinguish designed, implemented, tested and verified states; never promote a previous test report into a newly executed result.
+
+### Verification boundary
+
+This entry records documentation consolidation only. No application source, configuration, database, schema, UI or test was changed or executed during this documentation update. The repository baseline above remains last-reported, not freshly inspected.
+
+## 2026-12-04 — Semantic clean pass 1
+
+Removed the duplicated product/behaviour decision narrative and debate-source chronology from this technical log. Their authoritative decision history remains in Master Project Log v14.3, and current requirements remain in Master Project Design v1.6. Technical ownership, data-flow contracts, runtime experiments, repository facts, implementation evidence and unresolved technical decisions remain here. No implementation status was upgraded by this editorial pass.

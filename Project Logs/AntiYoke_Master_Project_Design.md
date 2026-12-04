@@ -1,7 +1,7 @@
 # AntiYoke Desktop — Master Project Design
 
-**Document version:** 1.4  
-**Status:** Consolidated working design baseline; incorporates user-confirmed decisions recorded 4 December 2026  
+**Document version:** 1.6  
+**Status:** Current canonical design; three-document consolidation approved 4 December 2026  
 **Last updated:** 4 December 2026  
 **Repository:** `D:\Work\App Dev\AntiYoke-AI`  
 **Target platforms:** Windows first; Linux-compatible  
@@ -36,16 +36,63 @@ The document is organised around five questions:
 
 A requirement may be approved while its implementation is still absent. A design diagram shows intended boundaries, not necessarily separate processes or packages. Only the implementation log records what actually exists and what has been tested.
 
-## The four project records
+## The three canonical project documents
 
 | Document | The question it answers | What belongs in it |
 |---|---|---|
-| **Master Project Design** (this document) | What are we building, how should it work, and what is the intended route? | Product definition, behaviour, workflows, architecture, data ownership, model strategy, validation and roadmap. |
-| **Master Project Log** | What happened to the project, and what did we decide? | Chronological decisions, milestones, blockers, changes, verified outcomes and next actions. |
-| **Architecture & Implementation Log** | What have we actually built? | Repository structure, modules, schemas, interfaces, commands, tests, implementation issues and technical findings. |
-| **My_Debates.md** | What debate material and qualitative observations have we collected? | Source-preserving debate examples and contextual observations. It is not automatically a training or benchmark dataset. |
+| **Master Project Design** (this document) | What are we building, how should it work, and what is the intended route? | Product definition, behaviour, workflows, architecture, data ownership, model strategy, validation, open decisions and authoritative roadmap. |
+| **Master Project Log** | What happened to the project, and what did we decide? | Significant chronology, decision rationale and reversals, milestones, blockers, verified outcomes and current project summary. |
+| **Architecture & Implementation Log** | What have we actually built, and what technical evidence supports that status? | Repository structure, modules, schemas, interfaces, commands, tests, implementation issues, technical experiments and verified results. |
 
-The earlier Behaviour Specification, Behavioural Validation Plan, Behaviour Specification Audit and Persistence Architecture documents are retained as historical source records. Their accepted content is consolidated here; they should not be maintained as competing, independently evolving specifications unless we deliberately decide otherwise.
+`My_Debates.md` and other debate/source archives are project data and reference material, not additional project-governance documents. They preserve source material and qualitative observations; they are not automatically benchmark/training data or shared knowledge.
+
+Earlier behavioural, validation, persistence and audit documents are historical source records. Their accepted requirements and useful findings are consolidated into these three canonical documents. Do not maintain separate readiness reviews, documentation audits or parallel specifications as ongoing authorities. A temporary review may be created when useful, but its durable findings must be transferred into the appropriate canonical document and the temporary review then retired.
+
+---
+
+
+## Start here — a plain-language guide
+
+AntiYoke is being built to help a person conduct better animal-rights debates. It must understand the whole exchange, not just write a clever reply to the latest comment. It should know who said what, what was actually claimed, what has already been answered, what remains unresolved, which evidence is reliable, and what response is strategically useful. The user remains in control of every final response.
+
+### How the finished application should feel
+
+1. You open an existing debate or start a new one.
+2. You enter messages directly, paste a conversation, or import screenshots and other source material.
+3. AntiYoke helps reconstruct the conversation. You can correct uncertain wording, participants, order and reply relationships.
+4. AntiYoke analyses the exchange and keeps track of claims, questions, answers, concessions and unresolved points.
+5. When evidence is needed, it checks supplied sources first and can research public sources without exposing private debate content.
+6. It chooses a response strategy, drafts a natural reply and explains important uncertainties or weaknesses.
+7. You review, edit, copy or reject the draft. Nothing is posted automatically.
+
+### What exists today
+
+The application is **not yet built as a usable desktop product**. The current repository is at the Python package/bootstrap stage. There is no working debate workspace, database-backed debate lifecycle, transcript engine, model integration, RAG pipeline or research workflow. Earlier model-runtime experiments were standalone experiments; they do not mean a model provider is integrated into AntiYoke. See the current-state sections in the two logs for the exact reported baseline.
+
+### The order we will build it
+
+We will first make a small application that can create a debate and reliably save and reload its messages. Then we will protect transcript/source integrity and debate isolation. Next we will add the intelligence that understands and tracks arguments. Only after that will we add reusable research and retrieval, followed by model specialisation and release hardening. This order prevents us from building sophisticated AI on top of unreliable data.
+
+### A few terms in everyday language
+
+| Term | Meaning in AntiYoke |
+|---|---|
+| **Debate** | One bounded conversation and all data that belongs to it. |
+| **Transcript** | The preserved record of what participants actually said or what the source material shows. |
+| **Derived state** | AntiYoke's interpretation of the transcript: claims, questions, answers, concessions and relationships. It can be corrected and must never replace the source. |
+| **Provenance** | The trail showing where a statement, source or finding came from and what was actually inspected. |
+| **Retrieval / RAG** | Finding relevant material and supplying it to the model. Retrieval alone does not prove that material is true. |
+| **Vertical slice** | A small end-to-end feature that works, can be tested and delivers a real capability. |
+| **Acceptance gate** | Evidence required before we say a feature or milestone is complete. |
+
+### Which document should be trusted for what?
+
+- This design describes the intended product and approved design direction.
+- The Master Project Log records decisions and chronology. Its latest current-state block overrides old historical next steps.
+- The Architecture & Implementation Log records what is actually in the repository and what has been tested. It is the authority for implementation status.
+- Older specifications, audits and temporary reviews are historical source material only. Their accepted, still-useful findings belong in one of the three canonical documents; they do not override current entries.
+
+If a historical entry conflicts with a current-state block, follow the current-state block while preserving the historical entry as history. If a feature is described here but not marked implemented and verified in the implementation log, assume it does not exist yet.
 
 ---
 
@@ -773,73 +820,120 @@ Keep domain and application code OS-neutral. Isolate paths, process launch, runt
 
 ---
 
-# 14. Simplified implementation roadmap
+# 14. Implementation roadmap — dependency order and acceptance gates
 
-We will build the smallest complete, testable product foundation first, then deepen its intelligence. These are five major milestones rather than eleven independently managed subsystem projects. Each milestone can contain several coherent development batches.
+The five milestones remain the overall plan. The work inside them is divided into small vertical slices so that each step produces something testable. The sequence below is the default route; we may adjust a slice when repository evidence or a dependency requires it, but we must record the reason.
+
+## The dependency logic
 
 ```mermaid
 flowchart TD
-    M1[1. Foundation] --> M2[2. Debate intelligence]
-    M1 --> M3[3. Knowledge and evidence]
-    M2 --> M3
-    M2 --> M4[4. Specialisation]
-    M3 --> M4
-    M4 --> M5[5. Maturity and release]
+    A[Application and package foundation] --> B[Debate lifecycle and persistence]
+    B --> C[Transcript and source integrity]
+    C --> D[Local model gateway]
+    C --> E[Debate understanding and argument state]
+    D --> E
+    E --> F[Strategy and response workflow]
+    F --> G[Knowledge and evidence retrieval]
+    G --> H[Model specialisation and fine-tuning]
+    H --> I[Release hardening]
+    C --> I
 ```
+
+The diagram expresses dependencies, not a requirement to finish every possible feature in one milestone before starting the next. For example, the first local model connection can be a narrow capability check; it does not need sophisticated routing.
 
 ## Milestone 1 — Foundation
 
-**Goal:** establish a reliable desktop application, data ownership and local model connection.
+**Outcome:** a reliable desktop application that can create, save, reopen and safely delete debates, preserve their messages and call a local model through a replaceable interface.
 
-**Deliverables:** clean repository/package baseline; PySide6 application shell; application workflow boundaries; central catalog; independent per-debate persistence; shared-knowledge store foundation; append-only canonical transcript; safe separation of application-interaction and source-debate message roles; source-asset attachment/preservation boundary; migrations and recoverable deletion; local model gateway and a minimal llama.cpp adapter; deterministic integrity tests.
+| Slice | Deliverable | Acceptance evidence |
+|---|---|---|
+| **1A — Application shell** | Importable package, application entry point, minimal PySide6 window and clean startup/shutdown. | App starts on the development machine; startup errors are surfaced; package tests pass. |
+| **1B — Debate lifecycle** | Create, list, open, close and rename debates through an application workflow. | A debate can be created and reopened; invalid lifecycle operations are rejected predictably. |
+| **1C — Persistence baseline** | Central catalog and per-debate persistence for the minimum required debate record. Exact schema follows the slice contract. | Data survives process restart; migrations work from a clean database; failed writes do not leave partial state. |
+| **1D — Transcript integrity** | Preserve message author/participant, content, order and source identity; distinguish source messages from AntiYoke instructions/drafts. | Round-trip tests preserve content and ordering; derived edits do not rewrite original source records. |
+| **1E — Source assets** | Attach and preserve original imported files with debate ownership and metadata. | Original bytes remain retrievable; paths cannot escape the debate's owned storage; asset-to-extracted-content links are traceable. |
+| **1F — Isolation and deletion** | Debate-scoped storage and complete application-owned deletion, including derivatives created so far. | Cross-debate access tests fail closed; deleting one debate does not affect another; deleted assets/records cannot be retrieved through app indexes. |
+| **1G — Local model gateway** | Provider-neutral task interface and one minimal local llama.cpp adapter. | A local model can be invoked through the interface; failure, timeout/cancellation and unavailable model states are handled; no cloud fallback exists. |
 
-**Exit gate:** package and desktop shell start reliably; debates can be created/opened/saved; transcript integrity, debate isolation and deletion invariants pass; local model can be called through a provider-neutral interface. No RAG or sophisticated debate reasoning is required yet.
+**Milestone 1 exit gate:** the desktop shell starts; a debate can be created, populated, saved, closed and reopened; transcript and source records survive round trips; isolation and deletion tests pass; a local model can be called through a provider-neutral boundary. No RAG, advanced argument graph or fine-tuning is required.
+
+**Important scope limit:** do not build the physical shared-knowledge database in Milestone 1. Preserve the logical Knowledge Engine boundary, but defer its storage implementation. Do not create empty package trees or speculative schemas.
 
 ## Milestone 2 — Debate intelligence
 
-**Goal:** make AntiYoke understand and manage a debate rather than merely generate text.
+**Outcome:** AntiYoke understands a debate as a developing exchange and can draft a response that addresses the right issue.
 
-**Deliverables:** structured claims, premises, questions, answers and argument relations; separate epistemic and debate statuses; transcript-linked provenance; local pasted-text and screenshot/image import; OCR/vision-assisted provisional conversation reconstruction; multi-participant attribution and user review/correction; reply-branch and multi-image chronology handling; repetition and contradiction candidates; concession/qualification/position-change tracking; preliminary AI assessment plus Debate Engine task planning; context building and reconciliation; interlocutor assessment; independent strategy selection; advocate voice; response drafting, quality checks and debate-local self-evaluation.
+Build in this order:
 
-**Exit gate:** reviewed debate cases demonstrate faithful argument tracking, correct treatment of concessions and unanswered points, context continuity, strategic responses and honest uncertainty. Transcript remains authoritative.
+1. **Message and participant semantics:** represent source messages, participant identity/role, timestamps/order where available, quoted text and source references. Preserve unknown attribution instead of guessing.
+2. **Claim and question extraction:** identify claims, premises, assumptions, objections and questions with links back to exact source messages/spans where available. Treat model output as provisional.
+3. **Argument relationships:** connect objections, supporting reasons, replies and counter-replies without inventing relationships. Keep uncertain links explicitly uncertain.
+4. **Question and response tracking:** track unanswered, partially answered and answered questions, with the evidence for each status. Do not equate a mention with an answer.
+5. **Concession and position tracking:** distinguish concession, qualification, clarification, contradiction and change of position; preserve scope.
+6. **Repetition and continuity:** detect repeated claims and prior responses, topic changes and unresolved threads across long debates.
+7. **Import reconstruction:** pasted text and screenshots/images; OCR/vision-assisted extraction; multi-participant attribution; overlapping screenshots; chronology and reply branches; user review and correction. Source material remains authoritative.
+8. **Analysis planning and reconciliation:** Debate Engine selects what to analyse, what context is missing and what must be rechecked after corrections or new messages.
+9. **Strategy and response drafting:** select whether to answer, clarify, challenge a premise, concede, ask a question, expose repetition, disengage or use another appropriate tactic; then draft and self-check a response.
+
+**Milestone 2 exit gate:** reviewed test debates demonstrate accurate message attribution, claim/question tracking, concession scope, unresolved-question detection, repetition handling, context continuity and response relevance. Ambiguity is surfaced rather than silently filled in. The transcript remains authoritative.
+
+**Minimum usable debate workflow:** before adding every advanced behaviour, prove this basic loop: select a target message → understand it in context → identify the actual issue and prior treatment → choose a response action → draft → show the user → preserve the draft and its relationship to the debate.
 
 ## Milestone 3 — Knowledge and evidence
 
-**Goal:** give the Debate Engine reliable access to reusable knowledge and defensible evidence.
+**Outcome:** the Debate Engine can use inspectable, traceable evidence without confusing retrieval with verification.
 
-**Deliverables:** developer-managed ethical/argumentative and empirical knowledge corpus; controlled curation/release workflow; source/document versioning and provenance; document parsing; lexical retrieval baseline; explicit debate-local versus shared retrieval scopes; evidence appraisal; study-first investigation; citation packaging; deletion and retrieval-scope tests. Physical shared-corpus storage remains subject to the deferred decision.
+1. Define source records, document versions, access level and provenance requirements.
+2. Prototype the simplest manageable shared corpus; compare managed files plus rebuildable indexes, a structured SQLite store and a hybrid. Do not preselect a dedicated database.
+3. Implement a lexical retrieval baseline and measure it before considering embeddings, vector databases or rerankers.
+4. Keep debate-local retrieval and shared-corpus retrieval as distinct scopes.
+5. Implement the user/opponent-symmetric verification workflow: preserve the supplied claim/source; inspect supplied source first; distinguish discovery, metadata/abstract review, full-text access and methodological appraisal; assess support, counterevidence, limitations, conflicts and uncertainty.
+6. Build evidence-to-claim links and citation packaging so the Debate Engine can see what a source actually supports.
+7. Add controlled public-source acquisition using minimised public queries. Never transmit private debate content or use cloud inference.
 
-**Exit gate:** retrieved material is traceable to inspectable sources and passages; evidence is not overstated; exact studies are investigated before broad counter-search; no debate-private material enters shared knowledge or another debate's retrieval scope.
+**Milestone 3 exit gate:** retrieved content is traceable to a source and passage; the application accurately states what was and was not inspected; evidence scope and uncertainty are preserved; study-first appraisal works; private debate material never enters shared knowledge or another debate's retrieval scope.
 
 ## Milestone 4 — Specialisation
 
-**Goal:** improve capability using measured model selection, retrieval improvements and controlled training.
+**Outcome:** improve quality based on measured failures, not assumptions about model size or fashionable techniques.
 
-**Deliverables:** AntiYoke-specific model/runtime benchmarks; CPU/GPU/hybrid comparison; model registry improvements; optional embeddings/vector retrieval/reranking if benchmarks justify them; curated SFT datasets; LoRA/QLoRA experiments; preference data and DPO experiments where justified; held-out evaluation, regression checks and rollback.
+1. Establish a reproducible AntiYoke benchmark and baseline before training.
+2. Compare candidate models and runtime configurations on identical cases, measuring debate quality, factuality, attribution, evidence handling, latency, memory and stability.
+3. Improve prompts/workflows and retrieval before deciding that fine-tuning is necessary.
+4. Curate approved training examples with provenance, consent/rights review and leakage-resistant train/validation/held-out splits.
+5. Run SFT/LoRA/QLoRA experiments only against demonstrated capability gaps.
+6. Consider preference optimisation only if reliable preference labels and a measurable target exist.
+7. Version, evaluate, regression-test and allow rollback of every candidate model.
 
-**Exit gate:** each added component demonstrates measurable benefit on target tasks within hardware constraints. Training data has provenance and governance; production model changes are versioned and user-controlled.
+**Milestone 4 exit gate:** every added model, retrieval or training component demonstrates repeatable improvement on held-out target tasks without unacceptable regressions, within the hardware envelope. Production activation remains user-controlled.
 
 ## Milestone 5 — Maturity and release
 
-**Goal:** make the complete workflow robust and distributable.
+**Outcome:** a robust, maintainable Windows-first application with tested Linux compatibility.
 
-**Deliverables:** complete debate workspace; archive/reopen/delete UX; responsive background tasks and cancellation; long-debate continuity; crash recovery; migration and backup/recovery guidance; privacy and deletion audit; performance/resource profiling; Windows packaging; Linux compatibility testing; diagnostics and user documentation.
+Deliverables include complete debate workspace and archive UX; background work and cancellation; long-debate continuity; crash recovery; migration and backup/restore policy; privacy and deletion audit; performance/resource profiling; diagnostics; user documentation; Windows packaging and Linux testing on Linux.
 
-**Exit gate:** the end-to-end workflow passes the acceptance suite; all critical privacy, transcript, isolation and evidence-integrity gates pass; Windows release is packaged and Linux claims match actual test coverage.
+**Exit gate:** the end-to-end acceptance suite passes; critical privacy, isolation, transcript, deletion and evidence-integrity gates pass; release packages are built and tested on their target operating systems. Do not claim Linux support beyond the platforms actually tested.
+
+## Development batch rules
+
+Every implementation batch must have: (1) a user-visible or foundational outcome; (2) a short explanation of the concept and why it is needed; (3) a defined contract and failure behaviour; (4) a bounded code change; (5) tests or an explicit reason a test is not yet practical; (6) actual command output inspected; and (7) a log update recording exact facts. Teach and implement in coherent batches; do not dump unexplained large scripts or create speculative scaffolding.
 
 ## Deferred capabilities — intentionally not removed
 
-The following remain valid future directions but are not prerequisites for the first usable application: autonomous research discovery/refresh; multiple cooperating agents; multiple simultaneous specialist models; vector databases and sophisticated reranking; advanced analytics dashboards; a dedicated training UI; automated cross-debate learning; cloud inference or cloud storage. Any addition must preserve local-only private debate handling, provenance, user control and debate isolation. Cross-debate transfer remains prohibited unless the user explicitly supplies material as input and a separately approved workflow governs it.
+Autonomous research discovery/refresh; multiple cooperating agents; multiple simultaneous specialist models; vector databases and sophisticated reranking; advanced analytics dashboards; dedicated training UI; automatic cross-debate learning; cloud inference and cloud storage remain deferred or prohibited as described elsewhere. A future capability does not become a commitment to implement it in the first release.
 
 ## Rules that apply to every milestone
 
-1. Preserve the product's behavioural, ethical, privacy, transcript and evidence-integrity requirements; simplification does not weaken them.
-2. Define the contract and expected failure modes before implementation.
-3. Build coherent vertical slices, not large speculative scaffolds.
-4. Add deterministic tests for important invariants and inspect actual outputs.
-5. Record exact commands, versions and test results in the implementation log.
-6. Do not promote a candidate technology to a production decision without comparative evidence.
-7. Update the Architecture & Implementation Log for implementation changes, the Master Project Log for decisions/milestones, and this blueprint only when the design changes.
+1. Behavioural, ethical, privacy, transcript and evidence-integrity requirements are not weakened to simplify implementation.
+2. Define ownership, contract and failure modes before implementation.
+3. Build vertical slices, not broad speculative scaffolds.
+4. Test deterministic invariants without relying on an LLM wherever possible.
+5. Inspect actual output; never report a test as passing unless it was run and its result observed.
+6. Keep model/runtime/storage choices replaceable until comparative evidence and explicit approval justify a commitment.
+7. Update the Architecture & Implementation Log for code/repository/test facts; the Master Project Log for decisions/milestones; this design only when intended behaviour or architecture changes.
+8. Historical next-action statements are not live instructions. Only the latest dated current-state/next-step block in the relevant log governs.
 
 ---
 
@@ -908,6 +1002,22 @@ The project should optimise for advocacy intelligence, truthfulness, continuity,
 ---
 
 # Version history
+
+## v1.6 — 4 December 2026 — three-document consolidation
+
+- Establishes exactly three canonical governance documents: Master Project Design, Master Project Log and Architecture & Implementation Log.
+- Moves durable roadmap/readiness controls into the design and implementation log; moves documentation consistency and source-of-truth rules into the three-document governance model.
+- Retires standalone readiness-review and documentation-audit documents as ongoing authorities. Their source files remain untouched as recovery/reference material, not current documents.
+- Clarifies that debate archives are project data, not additional governance documents.
+- Documentation-only revision; no repository code or tests changed.
+
+## v1.5 — 4 December 2026 — roadmap and readability revision
+
+- Adds a plain-language guide, expected user workflow, current implementation warning and short glossary.
+- Replaces broad Milestone 1–5 deliverable lists with dependency-ordered vertical slices, acceptance evidence and explicit exit gates.
+- Makes the minimum usable debate workflow explicit and prevents speculative infrastructure from preceding transcript integrity and core debate behaviour.
+- Clarifies that physical shared-knowledge storage remains deferred, local model integration is not yet implemented, and historical next-action text is not a live instruction.
+- Documentation-only revision; no repository code or tests changed.
 
 ## v1.4 — 4 December 2026 — consolidated working baseline
 
