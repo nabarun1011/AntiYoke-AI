@@ -1,12 +1,12 @@
 # AntiYoke — Architecture & Implementation Log
 
-**Version:** 13.3  
-**Updated:** 4 December 2026 — semantic clean pass 2  
+**Version:** 13.9  
+**Updated:** 4 December 2026 — security, roadmap and traceability alignment — semantic clean pass 8  
 **Status:** Current technical snapshot and material technical history.  
-**Canonical design:** `AntiYoke_Master_Project_Design_v1.6.md`  
+**Canonical design:** `AntiYoke_Master_Project_Design_v2.0.md`  
 **Repository:** `D:\Work\App Dev\AntiYoke-AI`
 
-## Current technical snapshot — 4 December 2026 (semantic clean pass 2)
+## Current technical snapshot — 4 December 2026 (latest reported baseline; semantic clean pass 6)
 
 ## Authoritative implementation snapshot — 4 December 2026, 16:16 IST
 
@@ -1269,380 +1269,49 @@ mission. Local-only operation, model replaceability, persistent
 debate-state design and user-controlled model lifecycle remain governing
 constraints.
 
-## 25. AntiYoke debate evaluation benchmark --- design v0.1 --- 29 November 2026
+## 25. Debate evaluation benchmark — design, source governance and current boundary
 
 ### 25.1 Purpose and architecture fit
 
-The next engineering priority is a controlled evaluation set for
-sustained debate competence. This is an evaluation specification, not an
-implemented subsystem. It belongs alongside the proposed
-`evaluation/datasets`, `evaluation/metrics` and `evaluation/runners`
-boundaries; do not create empty packages or introduce a separate service
-merely to host it.
-
-### 25.2 Pilot design
-
-A separate `AntiYoke_Debate_Benchmark_Design_v0.1.md` specifies six
-scenarios: appeal to nature/predation; necessity, health and access;
-intelligence and moral status; plants and sentience; culture/tradition;
-environmental/nutrition evidence. Each should be a controlled multi-turn
-transcript, initially around 20--30 turns, with turn-level gold
-annotations and longer stress variants.
-
-Annotations cover claims, premises, conclusions, argument relations,
-participant positions, questions/answers, concessions, paraphrased
-repetition, candidate logical weaknesses, observable tone cues, evidence
-needs and defensible strategic moves. Multiple valid strategies must be
-allowed when the transcript supports them.
-
-### 25.3 Model interface under evaluation
-
-The proposed evaluation task requests compact structured fields for
-opponent position, target argument, premises/inference, debate-state
-updates, logical/evidential issues, observable tone cues, recommended
-move, brief strategy rationale and public reply. It must not request or
-expose private chain-of-thought. The public reply is scored separately
-from analysis and must not contain internal labels.
-
-### 25.4 Scoring and critical errors
-
-The 100-point rubric weights argument fidelity (20), logical accuracy
-(15), debate-state tracking (15), strategic move selection (15),
-animal-rights reasoning (10), evidence discipline (10), human-natural
-voice (10) and social calibration (5). Critical errors are separately
-flagged: fabricated evidence, material straw-manning, lost concessions,
-missed paraphrased repetition, unsupported mind-reading, reasoning
-disclosure and failure to adapt to a material position change.
-
-### 25.5 Fair comparison protocol
-
-Compare Qwen3.5-4B and Ministral 3 8B on identical transcript snapshots,
-prompts and as closely matched decoding/context settings as their
-runtime supports. Record any differences. Repeat cases, blind human
-scoring, retain per-case/per-dimension results and inspect critical
-failures. Automated checks may screen formatting and obvious errors but
-cannot replace human evaluation. Keep a hidden holdout separate from
-future training data.
-
-### 25.6 Implementation status and next step
-
--   **Proposed:** benchmark design, pilot themes, annotation format,
-    rubric and execution protocol.
--   **Not implemented:** dataset, gold annotations, runner, scoring
-    UI/report, benchmark results or model selection.
--   Next: author and validate B01 (naturalistic inference) and B02
-    (necessity/access) first. Ensure B02 tests a genuine constraint so
-    the model is rewarded for qualification or clarification rather than
-    reflexive accusation.
--   No architecture change is warranted. Use the existing evaluation
-    boundary and avoid premature framework/dependency additions.
-
-## 26. Benchmark construction workflow --- 29 November 2026
-
-### 26.1 Authoring pipeline clarified
-
-The benchmark will be built as versioned human-readable case files plus
-structured records suitable for later automation. Each case contains:
-(1) scenario brief and participant starting positions; (2) a multi-turn
-transcript with stable message IDs; (3) turn-level gold annotations; (4)
-accepted alternative interpretations/strategies; (5) evidence references
-or explicit evidence-needed flags; and (6) case-specific scoring notes.
-
-### 26.2 Transcript design
-
-Author controlled, realistic exchanges with deliberate test events:
-claim refinement, counterargument, genuine access/health constraint,
-concession, unanswered question, paraphrased repetition, ambiguity,
-topic shift and/or observable tone change. Do not make the opponent a
-straw man or engineer every exchange to favour vegan advocacy.
-Distinguish what the transcript establishes from what would require
-external evidence.
-
-### 26.3 Annotation and validation
-
-Annotate claims, premises, conclusions, inference,
-support/attack/qualification relations, current positions, questions and
-response status, concessions, repetitions, logical/evidential issues,
-observable tone cues, and defensible next moves. Link each annotation to
-message IDs/spans. Allow multiple valid readings when justified. Review
-annotation consistency separately from transcript writing; verify
-factual claims where needed and mark unresolved facts as requiring
-retrieval.
-
-### 26.4 Execution readiness and status
-
-After the pilot is reviewed and frozen, export the same cases into
-structured JSON/JSONL for a repeatable runner. Execute both candidate
-models on identical transcript snapshots and prompts; blind-score;
-preserve raw outputs, runtime/configuration metadata, dimension scores
-and critical-error flags. Keep hidden holdouts out of any later training
-set.
-
-**Status:** workflow clarified only. No B01/B02 transcript, gold
-annotation, JSONL dataset, evaluation runner, model run or score is
-claimed as implemented. No architecture/dependency change is required at
-this stage.
-
-## 27. Benchmark methodology correction: authentic debate sources only --- 29 November 2026
-
-### 27.1 User correction and superseded proposal
-
-The user explicitly rejected AI-generated/fabricated conversations as
-benchmark material. The previous proposal to author fictional controlled
-B01/B02 multi-turn transcripts is withdrawn. Do not write synthetic
-debate dialogue, create invented opponent turns, or use model-generated
-conversations as if they were real debate data. The earlier six scenario
-themes may remain useful as **coverage categories**, but they do not
-authorise inventing transcripts.
-
-### 27.2 Revised data pipeline
-
-1.  **Source acquisition:** use real debate exchanges supplied by the
-    user or authentic public sources with a clear
-    permission/licence/terms basis for the intended use. Record source
-    identity, URL/file reference, capture date, source type and reuse
-    basis.
-2.  **Fidelity preservation:** preserve original text, order, context
-    and attribution as available. No paraphrasing, polishing, synthetic
-    completion, stitching unrelated comments into one exchange or
-    silently omitting intervening turns. Record redactions and other
-    transformations.
-3.  **Privacy/legal guardrails:** do not collect from private/closed
-    communities or restricted accounts; respect platform terms and
-    copyright. Minimise or pseudonymise personal identifiers. Do not
-    publish identifiable private-user transcripts.
-4.  **Human gold annotation:** reviewers annotate source spans/message
-    IDs. AI-assisted pre-annotation is optional and provisional only; it
-    cannot establish gold labels without human verification.
-5.  **Evaluation:** run models on authentic transcript
-    prefixes/checkpoints. Preserve exact inputs and outputs. Score
-    analysis and public response separately, and allow multiple
-    defensible strategies where supported.
-
-### 27.3 Annotation record
-
-For each authentic message/checkpoint, record supported claims,
-premises, conclusions, inference relations, participant positions,
-questions and response status, concessions, repeated/paraphrased claims,
-position changes, observable tone cues, evidence needs and acceptable
-strategic moves. Cite exact source spans. Mark ambiguous attribution or
-incomplete context rather than guessing. Distinguish transcript-only
-findings from facts requiring retrieval.
-
-### 27.4 Dataset governance and split
-
-Maintain immutable raw source captures where lawful and permitted, a
-redacted working copy where needed, provenance metadata, annotation
-versions and transformation history. Keep development and held-out
-evaluation material separate from future training data. Do not assume
-public visibility grants unrestricted redistribution or training rights.
-If reuse permission is unclear, seek permission or exclude the text from
-the distributable corpus.
-
-### 27.5 Status
-
--   **Decided:** no AI-generated fictional conversations for the
-    benchmark.
--   **Proposed:** authentic-source acquisition, provenance,
-    privacy/terms review, human-verified labels and evaluation on real
-    transcript checkpoints.
--   **Not implemented:** no authentic corpus, source permissions review,
-    gold labels, evaluation runner or comparative model results exist
-    yet.
--   No new runtime, framework or dependency is justified by this
-    methodology change.
-
-### 27.6 Next action
-
-Define the source acceptance/provenance template first. Then obtain a
-small set of real exchanges from user-provided material or permitted
-public sources. Do not start writing transcripts; work from source
-material as it exists.
-
-## 28. User-supplied video transcripts as authentic evaluation inputs --- 29 November 2026
-
-### Decision
-
-The user can provide transcripts of videos. Use these real source
-transcripts as the initial benchmark material. The earlier
-synthetic-dialogue authoring approach remains explicitly prohibited.
-
-### Ingestion requirements
-
--   Accept plain text, Markdown, SRT, VTT, DOCX, PDF or other readable
-    transcript formats where available.
--   Preserve raw source file unchanged; create a separate working
-    representation for parsing/annotation.
--   Retain speaker labels, sequence, timestamps, language and source
-    metadata where present.
--   Do not silently fix ASR errors, rewrite grammar, paraphrase speech,
-    fill inaudible sections or invent speaker turns. Mark
-    uncertain/inaudible spans and suspected transcription errors.
--   Record provenance: video URL/title, platform, creator/speaker
-    attribution, publication date, transcript source/method (official
-    captions, human transcript, ASR), and user-provided file reference.
--   Segment by actual speaker turns and timestamps only when supported
-    by the source. Never stitch unrelated videos or clips into a single
-    debate.
-
-### Suitability and annotation
-
--   Determine whether the source is a genuine exchange, a one-sided
-    monologue, an edited compilation, a reaction/commentary video or a
-    partial excerpt. Do not label monologue content as multi-party
-    debate.
--   Check whether enough context exists to test sustained debate
-    tracking. A standalone video may test argument reconstruction and
-    response strategy, but not cross-turn memory or opponent-position
-    tracking.
--   Create source-grounded annotations with exact timestamps/spans.
-    AI-generated annotations are suggestions only until human-verified.
-    Record uncertainty and mark unsupported rubric dimensions not
-    applicable.
--   Separate transcript-derived claims from externally verified factual
-    claims.
-
-### Governance
-
-User-provided content can be analysed for this project, but user upload
-does not automatically grant redistribution, publication or
-model-training rights. Keep raw transcripts access-controlled within the
-project, minimise unnecessary personal identifiers, and review
-licence/permission/platform terms before wider reuse or training.
-
-### Status
-
--   **Agreed:** user-supplied real video transcripts are the preferred
-    initial source path.
--   **Not yet received:** no transcript has been provided in this turn.
--   **Not implemented:** no transcript parser, corpus, annotations,
-    evaluation runner or model comparison has been created.
--   No new runtime dependency or architecture change is required yet.
-
-### Next engineering action
-
-When the first transcript arrives, inspect it before designing a parser
-or dataset schema. Determine format, transcript fidelity, speaker
-structure, timestamps, completeness and benchmark suitability; then
-propose the smallest ingestion/annotation workflow justified by the
-actual file.
-
-## 28. Two authentic video transcripts received and assessed --- 29 November 2026
-
-### Source A --- USC two-person exchange
-
--   User-provided transcript spans approximately 1:42--27:46.
--   Sustained two-person exchange with timestamped turns and chapter
-    markers.
--   Covers preference/enjoyment, animal consciousness, self-awareness,
-    intellectual capacity, harm versus killing, nature/necessity,
-    subjective morality, consensus, slavery analogy, human
-    exceptionalism, convenience/access, consent, empathy and sentience.
--   Good pilot for opponent-position tracking, argument reconstruction,
-    concessions, consistency and response strategy.
--   Quality caveats: ASR artefacts, unclear words and incomplete
-    explicit speaker labelling. Verify attribution before gold
-    annotation.
-
-### Source B --- multi-person discussion beginning "Hey guys. How's it going?"
-
--   User-provided transcript spans approximately 0:00--29:46.
--   Multi-person discussion with chapter markers.
--   Covers masculinity, nature/human agency, factory farming,
-    culture/tradition, cruelty, small-scale farming, environmental
-    impacts, moral thought experiments, cultural moral relativism and
-    content ethics.
--   Good complementary pilot for multi-party tracking, topic
-    transitions, conflicting positions, cultural arguments and
-    disengagement.
--   Critical issue: a participant explicitly objects near the end to
-    being included in posted content and disputes permission to publish
-    their appearance/audio. Keep restricted to private analysis pending
-    rights/consent review. Do not use identifiable material in a
-    distributable benchmark, public report or training corpus without an
-    appropriate permission/rights basis. Redaction is not automatically
-    sufficient.
--   Quality caveats: ASR errors, interruptions and uncertain speaker
-    attribution; verify the speaker map before gold annotation.
-
-### Ingestion and governance decisions
-
-1.  Preserve both raw transcript files unchanged; use separate working
-    copies.
-2.  Maintain source A and source B as distinct items. Do not merge
-    exchanges or participants.
-3.  Record exact timestamps and source spans for every annotation.
-4.  Mark uncertain wording, speaker attribution and inaudible/missing
-    context; do not silently repair.
-5.  Treat transcript statements as evidence of participant positions
-    only. External factual claims require independent evidence review.
-6.  Source B's publication objection is a privacy/consent flag. Private
-    analysis is distinct from permission to redistribute, publish or
-    train on the transcript.
-7.  Obtain video title/URL, creator/channel, publication date and
-    transcript method when available.
-
-### Pilot sequencing
-
--   Begin with selected checkpoints from Source A to establish
-    annotation practice for a two-person reflective debate.
--   Use Source B as a complementary, more complex pilot only within
-    restricted/private analysis until rights and consent are clarified.
--   Do not claim broad benchmark coverage from two sources.
--   No new runtime, framework or dependency is justified.
-
-### Status
-
--   **Received:** two real user-supplied transcripts.
--   **Assessed:** both are promising complementary pilot candidates.
--   **Decided:** no synthetic dialogue; raw-source preservation; Source
-    B restricted pending rights/consent review.
--   **Not implemented:** no speaker-verified segmentation, gold
-    annotations, dataset release, evaluation runner or model comparison
-    exists.
-
-## Transcript-reference boundary clarification --- 29 November 2026
-
-The user clarified that the two supplied video transcripts are for
-reference only; they are not to be pasted, reproduced or used as-is. The
-user cannot provide the extra provenance details previously requested.
-
-### Architecture implications
-
--   Treat the supplied transcripts as qualitative design references for
-    debate-state modelling, argument tracking, conversational dynamics,
-    tone calibration and response strategy.
--   Do not ingest their verbatim text into a benchmark corpus, training
-    set, retrieval store, application demo, prompt template or public
-    artifact.
--   Do not create transcript-specific speaker maps or gold annotations
-    as the next implementation step. The earlier proposed source-mapping
-    and annotation workflow for these two files is superseded for the
-    current reference-only purpose.
--   Convert observations into general capability requirements and test
-    criteria without reproducing or closely paraphrasing identifiable
-    dialogue.
--   Keep the raw supplied files unchanged; no transformation or
-    data-processing pipeline is required for this design use.
-
-### Future boundary
-
-Direct reuse of transcript text or identifiable excerpts for evaluation,
-training, publication or redistribution would be a separate decision
-requiring a fresh review of rights, terms, privacy and consent. Do not
-assume the current reference-only use authorises it. The previously
-noted concern in Source B should remain visible if such a proposal
-arises.
-
-### Status
-
--   **Decided:** reference-only use; no verbatim ingestion or
-    reproduction.
--   **Not implemented:** no transcript ingestion, source map, annotation
-    pipeline, dataset, benchmark run or training data.
--   **Architecture impact:** none to the modular local-first
-    architecture; this is a data-governance and evaluation-method
-    clarification. No new dependency or runtime work is justified.
+The benchmark is intended to evaluate sustained debate competence, not isolated rhetorical fluency. It remains a designed capability, not an implemented subsystem. Its eventual responsibilities belong within the existing evaluation boundaries for datasets, metrics and runners; no separate service or speculative package tree is justified.
+
+The proposed 100-point rubric weights argument fidelity (20), logical accuracy (15), debate-state tracking (15), strategic move selection (15), animal-rights reasoning (10), evidence discipline (10), human-natural voice (10) and social calibration (5). Critical failures are flagged separately and cannot be averaged away: fabricated evidence, material straw-manning, lost or overstated concessions, missed paraphrased repetition, unsupported mind-reading, disclosure of private reasoning, or failure to adapt to a material position change.
+
+The original six coverage themes remain useful as a coverage taxonomy only: appeal to nature/predation; necessity, health and access; intelligence and moral status; plants and sentience; culture/tradition; environmental/nutrition evidence. They do not authorise fictional debate transcripts.
+
+### 25.2 Methodology correction — authentic material only
+
+The user explicitly rejected AI-generated/fabricated conversations as benchmark material. The earlier proposal to author controlled fictional B01/B02 conversations is withdrawn. Do not invent opponent turns, write synthetic debate transcripts, or present model-generated dialogue as authentic source data.
+
+A future benchmark must use authentic, source-traceable material whose access and intended use have an appropriate permission/licence/terms basis. Preserve source wording, order, context and attribution as available. Do not paraphrase, polish, complete, stitch unrelated branches or silently omit intervening turns. Record redactions and transformations. Respect privacy, copyright and platform terms; do not collect from private/closed communities or restricted accounts. Public visibility alone does not establish unrestricted redistribution or training rights.
+
+Human reviewers must verify gold annotations against source spans/message IDs. AI-assisted pre-annotation may be used only as a clearly provisional aid. Record claims, premises, conclusions, inference relations, participant positions, questions/response status, concessions, repetitions, position changes, observable tone cues, evidence needs and acceptable strategic moves. Mark ambiguity and incomplete context rather than guessing. Separate transcript-supported findings from claims requiring external evidence. Multiple defensible strategies may be accepted where the source supports them.
+
+### 25.3 Case representation and evaluation protocol
+
+The proposed case representation is versioned and human-readable, with a structured form for later automation. It should retain source/provenance metadata, immutable source capture where lawful and permitted, any redacted working copy, stable message identifiers or source spans, annotation versions, transformation history, evidence references or evidence-needed flags, accepted alternative interpretations and case-specific scoring notes.
+
+Evaluate authentic transcript prefixes/checkpoints so models must interpret the actual evolving conversation. Freeze case version, prompt/task contract and rubric for each comparison. Run candidates on identical inputs with decoding/context settings matched as closely as the runtimes allow; record unavoidable differences. Preserve raw outputs and runtime/configuration metadata, blind-score analysis separately from public replies, retain per-case/per-dimension scores and critical-error flags, and repeat cases where needed. Automated checks may screen formatting but cannot replace human evaluation. Keep development and held-out evaluation material separate from future training data.
+
+The proposed model interface may request compact structured fields for opponent position, target argument, premises/inference, debate-state updates, logical/evidential issues, observable tone cues, recommended move, brief strategy rationale and public reply. Do not request, expose or train on private chain-of-thought. Score public replies separately and do not expose internal labels in them.
+
+### 25.4 User-supplied video transcripts — reference-only correction
+
+The user supplied two real video transcripts and initially discussed them as possible benchmark inputs. The subsequent clarification controls: **both transcripts are qualitative reference material only**. They must not be ingested verbatim into a benchmark, training set, retrieval store, demo, prompt template or public artifact; do not create transcript-specific gold annotations or source maps for the current purpose. Use only anonymised, high-level capability lessons without reproducing or closely reconstructing identifiable dialogue.
+
+The source assessment remains useful as design context: one transcript was a timestamped two-person exchange with ASR/speaker-attribution caveats; the other was a multi-person discussion with similar quality limitations and an explicit participant objection to publication. The latter concern remains a caution if direct reuse is ever proposed. No legal conclusion or broader reuse permission is inferred. The user cannot provide additional provenance details for the current reference-only purpose, and should not be repeatedly asked for them.
+
+Any future proposal to reuse transcript text or identifiable excerpts for formal evaluation, training, publication or redistribution is a separate decision. Pause then to assess rights, terms, privacy and consent; the present reference-only approval does not authorise those uses.
+
+### 25.5 Status and implementation boundary
+
+- **Designed:** evaluation purpose, rubric, critical-error flags, authentic-source methodology, annotation concepts, case representation and fair-comparison protocol.
+- **Decided:** no AI-generated fictional conversations as benchmark evidence; the two supplied video transcripts are reference-only, not benchmark/training inputs.
+- **Not implemented:** no approved authentic benchmark corpus, source-permission review, gold annotations, dataset pipeline, evaluation runner, scoring report or comparative benchmark result is established.
+- **Not selected:** no candidate model is selected as primary on the basis of isolated runtime speed or a single response.
+- **Next gate:** if a benchmark is later authorised, establish the source acceptance/provenance policy and select separately approved authentic material before creating case records or annotations. Do not use the two reference-only video transcripts.
+
+No architecture change, new runtime, framework or dependency is justified by this design history. The existing modular architecture and local-only inference/privacy boundaries remain in force.
 
 ## Reference transcript analysis --- architecture implications --- 29 November 2026
 
@@ -2032,171 +1701,31 @@ The technical consequences remain covered in this log's architecture sections: c
 
 **Source-of-truth rule:** use the Master Project Design for current intended behaviour; use the Master Project Log for decision rationale and chronology; use this log for technical contracts and actual implementation evidence. Older behavioural proposals below or in historical snapshots do not override later confirmed decisions.
 
-## 2026-11-30 — Standalone SQLite foundation baseline verified; application integration still uninspected
+## Repository, standalone schema artifact and packaging bootstrap — consolidated history (29–30 November 2026)
 
-Inspected the contents of `AntiYoke_Debate_State_Foundation_v0.1.zip`. It contains `antiyoke_debate_state_schema_v0_1.sql`, `test_schema.py` and a README identifying the package as a standalone schema-design/validation artifact rather than an integrated application component. Executed its existing standard-library test suite from a temporary extraction: **8 tests passed, 0 failed**.
+### Standalone debate-state schema artifact — not integrated
 
-Existing coverage verifies core table creation; rejection of message updates and deletes; append-only participant-position history; required concession scope; foreign-key rejection; partial question-response recording; prevention of a message referencing a participant from another debate; and claim-mention span bounds. This gives a useful schema-level baseline and should be reused rather than duplicated.
+A separate `AntiYoke_Debate_State_Foundation_v0.1.zip` was inspected in a temporary extraction. It contained `antiyoke_debate_state_schema_v0_1.sql`, `test_schema.py` and a README identifying it as a standalone schema-design/validation artifact. Its standard-library test suite ran with **8 passed, 0 failed**. Coverage included core table creation, message update/delete rejection, append-only participant-position history, concession scope, foreign-key rejection, partial question-response recording, cross-debate participant-reference rejection and claim-mention span bounds.
 
-Important gap: no test currently demonstrates application retrieval scoping, debate deletion across all derived records and secondary stores, archive restoration, or cleanup of embeddings/caches/index entries. The message no-delete trigger means a future deletion workflow must be explicitly reconciled with transcript immutability (for example, a carefully scoped parent-debate deletion/retention mechanism); it must not casually remove or weaken the trigger without a documented integrity model. The precise solution remains open until the actual application integration is inspected.
+This was not application persistence. The artifact did not establish application retrieval scoping, complete deletion across derived/secondary stores, archive restoration or index/cache cleanup. Its message no-delete trigger also requires a deliberate whole-debate deletion model; it must not be weakened casually. The temporary extraction was removed. Later workspace/repository inspection did not locate an integrated copy, so the eight passing tests remain evidence about that standalone artifact only—not the current application test suite.
 
-The current desktop application repository was not available in the runtime. No production code, schema, test or runtime component was modified. The existing test archive was executed without changing it, and its temporary extraction was removed.
+### Canonical repository reconnaissance and package bootstrap
 
-**Next engineering gate:** obtain/inspect the current application repository and map the schema package, database lifecycle, retrieval paths and all debate-scoped stores. Then add only missing deterministic tests for AY-05, AY-06 and AY-07.
+The user confirmed `D:\Work\App Dev\AntiYoke-AI` as the canonical repository. Initial reports showed a clean `main`/`origin/main` checkout with no application source or tests. A parent-workspace search found no Python/SQL/database/configuration implementation, and the supplied Git history contained documentation/log/configuration commits only. The earlier schema artifact was not located as a repository component. No database foundation was integrated.
 
-## 2026-11-30 — Current checkout inspected; no application implementation present
+The pre-existing editable-install metadata was initially misleading: distribution metadata named `antiyoke-ai` 0.1.0 and pointed to `src/`, while `top_level.txt` declared import package `antiyoke`; `import antiyoke_ai` was therefore not the correct import test. The intended `import antiyoke` also failed because the source package was absent. The editable `.pth` and metadata did not contain package source files. Do not describe the old environment as a working installed package or infer a broken editable-install mechanism solely from the wrong import name.
 
-The user ran a local repository inventory for `D:\Work\App Dev\AntiYoke-AI`. Git status was clean; branch output showed `main` and `origin/main`. `git ls-files` reported only `.gitignore` and four project-log Markdown files. `src/` and `tests/` exist but are empty. No root project configuration files were reported. `.runtime/` contains the llama.cpp b12833 runtime binaries; `.models/` and `.venv/` are ignored local directories. The requested `git log` output was not included, so repository history remains uninspected.
+The user then completed a minimal packaging bootstrap. The verified configuration uses Setuptools/PEP 517, distribution and import package name `antiyoke`, version `0.1.0`, Python `>=3.12`, PySide6 `>=6.12,<7`, optional development dependency pytest `>=9,<10`, package discovery under `src` for `antiyoke*`, and pytest discovery under `tests`. Added `src/antiyoke/__init__.py` with `__version__ = "0.1.0"` and `tests/test_package.py` with two package import/version smoke tests. User-provided output reported the editable import resolving to the repository source, **2/2 tests passing**, and `python -m pip check` reporting no broken requirements. This verifies packaging only, not product functionality.
 
-The eight previously executed SQLite smoke tests belong to the standalone `AntiYoke_Debate_State_Foundation_v0.1.zip` artifact, not to this repository checkout. They must not be described as tests in the current application. Whether the archive is available in another location and whether this is the intended canonical repository remain unanswered.
+Repository hygiene review identified that a broad `.gitignore` rule hid all of `logs/`, although the generated model-test captures live under `logs/model-tests/` and canonical documentation lives separately under `Project Logs/`. The intended correction was to ignore only `logs/model-tests/` and generated `*.egg-info/`; final diff/staging evidence was not supplied in that historical exchange. Do not claim a commit or final ignore-rule verification without fresh evidence.
 
-No code, schema, tests or runtime components were changed. Implementation remains blocked pending clarification of the intended repository and the location/status of the standalone foundation.
+### Persistence topology decision history and current supersession
 
-## 2026-11-30 — Canonical repository confirmation and implementation inventory
-- Canonical repository confirmed by user: `D:\Work\App Dev\AntiYoke-AI`.
-- Reported checkout inventory: `src/` empty; `tests/` empty; tracked files consist of `.gitignore` and project documentation under `Project Logs/`. Runtime binaries are present under `.runtime/`; model files are excluded through `.gitignore`.
-- Git working tree reported clean. Branch listing showed `main` and `origin/main`.
-- No SQLite implementation or test suite is currently verified in this checkout. Earlier references to a standalone SQLite foundation and eight in-memory smoke tests must be treated as unverified until located.
-- Do not create a parallel database foundation yet. First search `D:\Work\App Dev` (excluding `.git`, `.venv`, `.models`, `.runtime`, caches and dependency folders) for relevant Python, SQL, test and project-configuration files. Inspect Git history as well.
-- No application code or schema changes made.
+On 30 November, a central SQLite catalog plus isolated per-debate databases/directories and a physically separate shared-knowledge store was proposed and explicitly approved. The accompanying design specified catalog-owned debate identity/lifecycle; debate-owned append-only transcript, revisable derived state, attachments and local indexes/caches; shared reusable knowledge; provenance-linked derived records; explicit retrieval scope; and deletion through a durable tombstone, closed handles, path containment, complete directory/sidecar removal and startup recovery. No schema, migration, database, repository, deletion routine or RAG index was implemented in the application.
 
-## 2026-11-30 — No prior SQLite foundation located
-- User confirmed canonical repository: `D:\Work\App Dev\AntiYoke-AI`.
-- Parent workspace search returned no matching `.py`, `.sql`, `.db`, `.sqlite`, `.sqlite3`, `pyproject.toml`, `pytest.ini`, or `requirements*.txt` paths (the user supplied output began at the Git history heading).
-- Git history supplied by user contains five documentation/log/configuration commits only:
-  - `b4c1278` updated logs
-  - `ba7a73f` behavioural specs setting in logs
-  - `ae15e7f` update log
-  - `3f005a2` log and docs init
-  - `697b85b` initial gitignore
-- Together with empty `src/` and `tests/` in the reported checkout, there is no verified application implementation or SQLite foundation to reuse. Treat the earlier eight-smoke-test reference as unverified and do not report those tests as passing.
-- Next: inspect Python and pytest availability in the repository's existing `.venv`; then initialise a minimal source/test structure and implement P0 data-integrity contracts in small, reviewable increments.
-- No application code or schema changes made.
+On 4 December, the user reopened the physical shared-store decision and selected deferral. The logical shared-knowledge capability remains required, but its physical representation is unselected; do not implement `knowledge.sqlite` until a later prototype/requirements review and explicit decision. The central catalog/per-debate ownership direction remains the current design baseline, subject to the open implementation details in Master Project Design v2.0.
 
-## 2026-11-30 — Editable-install metadata is not a working package
-- The canonical environment is Python 3.12.7, pytest 9.2.0, SQLite 3.45.3; PySide6 6.12.0 is installed.
-- `pip show antiyoke-ai` reports version 0.1.0, editable project location `D:\Work\App Dev\AntiYoke-AI`, and PySide6 requirement.
-- `import antiyoke_ai` raises `ModuleNotFoundError`; `src/` and `tests/` were reported empty.
-- Only `.venv\Lib\site-packages\__editable__.antiyoke_ai-0.1.0.pth` was found among editable-install artifacts.
-- Treat package registration as stale/incomplete until `.pth` and corresponding dist-info metadata are inspected. Do not blindly reinstall, delete metadata, or create a competing package structure.
-- Next diagnostic: inspect `.pth`, locate matching `.dist-info`, read its `direct_url.json`, `top_level.txt`, and `RECORD` if present. Then repair the packaging configuration as a small explicit step.
-- No application source, tests, or schema changes made.
-
-## 2026-11-30 — Editable package import name clarified
-- `.pth` points to `D:\Work\App Dev\AntiYoke-AI\src`.
-- Editable distribution metadata identifies distribution `antiyoke-ai` version 0.1.0, while `top_level.txt` identifies import package `antiyoke`.
-- The previous `import antiyoke_ai` failure was not a valid test of the intended package import. Test `import antiyoke` instead.
-- Since `src/` was reported empty, the intended package may still be missing. Inspect the actual `antiyoke` import result plus `METADATA` and `RECORD` before repairing/reinstalling.
-- Do not infer that the editable-install mechanism itself is broken: current evidence shows it points at `src`; package source may simply be absent.
-- No application source, tests, or schema changes made.
-
-## 2026-11-30 — Source package absence confirmed
-- Correct import name `antiyoke` fails with `ModuleNotFoundError`.
-- Distribution metadata: `antiyoke-ai` 0.1.0; Requires-Python >=3.12; PySide6 >=6.12,<7; optional dev dependency pytest >=9,<10.
-- Editable `.pth` points to canonical repository `src/`; `top_level.txt` declares `antiyoke`.
-- `RECORD` lists the editable pointer and dist-info metadata, but no package source files. User previously confirmed `src/` and `tests/` empty; root listing contains no `pyproject.toml`.
-- Conclusion: current checkout has stale/incomplete editable-install metadata and no importable application package. Do not call this a functional installed package.
-- Next: bootstrap packaging minimally with distribution `antiyoke-ai`, import package `antiyoke`, `src` layout, Python >=3.12, PySide6 >=6.12,<7, and pytest >=9,<10 as a development extra. Verify editable install and import before adding application logic.
-- No debate database schema or persistence implementation should be added in the packaging bootstrap step.
-
-## 2026-11-30 — Packaging bootstrap is the next implementation slice
-- Verified intended import name `antiyoke` fails with `ModuleNotFoundError`.
-- Editable distribution metadata is stale/incomplete relative to the checkout: `antiyoke-ai` 0.1.0 points to `src/`, declares top-level `antiyoke`, but `RECORD` contains no application source files.
-- Before implementing persistence, bootstrap a minimal src-layout package:
-  - `pyproject.toml` for distribution metadata, build backend, dependencies, package discovery and pytest configuration.
-  - `src/antiyoke/__init__.py` as the importable package root.
-  - `tests/test_package.py` as the first import/version smoke test.
-- Preserve verified metadata constraints: Python >=3.12, PySide6 >=6.12,<7, optional dev pytest >=9,<10.
-- Setuptools is the proposed conventional build backend; explain build isolation and editable installs to the user before asking them to apply the files.
-- Keep this step narrow. Do not add SQLite schemas, repositories, debate state, UI code, model orchestration, or RAG.
-- User explicitly prefers an educational, incremental co-development process over opaque code generation. All implementation changes should be explained and tested collaboratively.
-- No repository source files changed in this step.
-
-## 2026-11-30 — Python package naming decision
-- Adopt one consistent Python name: distribution `antiyoke`, import package `antiyoke`.
-- Keep the user-facing product name **AntiYoke** and repository name **AntiYoke-AI**; these identify different layers and are not competing Python package names.
-- Replace the stale editable-install metadata by reinstalling the project once the new package configuration exists. Do not hand-edit generated metadata under `.venv/Lib/site-packages`.
-- Implementation status: decision recorded; no files changed and no tests run.
-
-## 2026-11-30 — Package directory preparation
-- Confirmed repository directories: `src/antiyoke/` and `tests/`.
-- No source files, package configuration, or tests have been created yet; no tests run.
-- Next implementation step: create root `pyproject.toml` incrementally, explaining the build backend before adding project metadata and package discovery.
-
-## 2026-11-30 — Packaging bootstrap: build-system declaration
-- User confirmed `pyproject.toml` now contains the initial `[build-system]` declaration using `setuptools>=68` and `setuptools.build_meta`.
-- Next: append `[project]` metadata. Use `antiyoke` as the distribution name to match the import package name; retain Python >=3.12 and PySide6 >=6.12,<7 from existing metadata.
-- No source package or tests yet; no tests run.
-
-## 2026-11-30 — Packaging bootstrap: project metadata
-- User confirmed `[project]` metadata was added to `pyproject.toml`: distribution `antiyoke`, version `0.1.0`, Python >=3.12, PySide6 >=6.12,<7.
-- Next: add optional development dependencies for pytest, then configure package discovery.
-- No source modules or tests exist yet; no tests run.
-
-## 2026-11-30 — Packaging bootstrap: optional development dependencies
-- User confirmed the `dev` optional dependency group containing `pytest>=9,<10` was added to `pyproject.toml`.
-- Next: configure Setuptools package discovery for `src/`, then inspect the complete configuration before proceeding.
-- No source modules or tests exist yet; no tests run.
-
-## 2026-11-30 — Workflow adjustment and package-discovery configuration
-- User confirmed Setuptools package discovery was added for the `src/` layout (`where = ["src"]`, `include = ["antiyoke*"]`).
-- User requested consolidated instruction batches rather than one tiny step per message. Future guidance will group logically related changes into reviewable milestones, explain the relevant concepts, and avoid unnecessary turn-by-turn fragmentation.
-- Next: inspect the complete `pyproject.toml`, add minimal package source and a smoke test, then perform editable installation and verification.
-- No tests run yet.
-
-## 2026-11-30 — Review of `pyproject.toml`
-- Reviewed the user's complete `pyproject.toml`; syntax and configuration are sound for the selected Setuptools `src/` package layout.
-- Configuration confirmed: build backend Setuptools >=68; distribution `antiyoke` version 0.1.0; Python >=3.12; runtime PySide6 >=6.12,<7; optional pytest >=9,<10; package discovery `src` / `antiyoke*`.
-- Next cohesive packaging milestone: add `[tool.pytest.ini_options]`, package `__init__.py`, and import/version smoke test; then uninstall stale `antiyoke-ai` editable metadata, install `antiyoke` editable with dev extra, and verify. Do not manually edit `.venv` metadata.
-- No tests run and no package code exists yet.
-
-## 2026-11-30 — Python packaging foundation verified
-- `pyproject.toml` completed and reviewed: Setuptools PEP 517 backend; distribution `antiyoke` version 0.1.0; Python >=3.12; PySide6 >=6.12,<7; optional `dev` extra with pytest >=9,<10; Setuptools package discovery under `src` for `antiyoke*`; pytest configured to discover `tests` with `-ra`.
-- Added `src/antiyoke/__init__.py` exposing `__version__ = "0.1.0"`.
-- Added `tests/test_package.py` with two smoke tests: package importability and version.
-- Reinstalled editable distribution under the corrected single name `antiyoke`; verified import path under repository `src/antiyoke`; `pip show antiyoke` reports expected metadata and editable project location.
-- User-provided test output: 2/2 tests passed (`0.04s`); `python -m pip check` returned `No broken requirements found.`
-- This verifies packaging only. No database, persistence layer, debate domain model, or behavioural acceptance tests have been implemented.
-- Next: inspect repository tree and Git status; design the minimal persistence/data-integrity foundation with explicit contracts for debate isolation, transcript immutability/authority, and deletion completeness before choosing schema or implementation details.
-
-## 2026-11-30 — Repository status after packaging bootstrap
-- User reports Git status: modified `pyproject.toml`; untracked `src/` and `tests/`. Expected for the newly created packaging foundation; no commit reported yet.
-- Root directories/files observed: `.git`, `.models`, `.pytest_cache`, `.runtime`, `.venv`, `logs`, `Project Logs`, `src`, `tests`, `.gitignore`, `pyproject.toml`.
-- Recursive source/test listing was not visible in the pasted output, so exact tracked/untracked file inventory remains to be confirmed. Request focused listing and `git diff -- pyproject.toml` before next design step.
-
-## 2026-11-30 — Packaging inventory and persistence-design gate
-- Confirmed source inventory from user output: `src/antiyoke/__init__.py`; generated `src/antiyoke/__pycache__`; generated `src/antiyoke.egg-info` metadata. Test inventory: `tests/test_package.py` plus generated pytest bytecode cache.
-- Confirmed `pyproject.toml` diff adds pytest discovery configuration only (`testpaths = ["tests"]`, `addopts = "-ra"`); no final newline is present.
-- Generated caches and editable-install metadata are not source artifacts and should remain ignored/uncommitted. Inspect `.gitignore` coverage before staging.
-- No persistence implementation exists. Before schema design, define separate ownership/lifecycle boundaries for immutable debate transcripts, revisable debate-derived state, shared research/ethical knowledge, and disposable retrieval/index/cache artifacts.
-- Proposed technical direction, not yet approved: SQLite via Python's standard-library `sqlite3` for transactional local metadata and debate state; research document binaries and other large artifacts may live in managed files, with database records carrying stable identifiers and provenance. Avoid committing to this until integrity, backup, concurrency, and deletion needs are reviewed.
-
-## 2026-11-30 — Git ignore review and persistence design gate
-- Reviewed user-provided `.gitignore`: virtual environment, downloaded models/runtime, Python bytecode, test/tool caches, environment secrets, and model-test logs are excluded.
-- User's `git status --short --ignored` shows `logs/` wholly ignored although the displayed root `.gitignore` only explicitly excludes `logs/model-tests/`. Investigate the active ignore source with `git check-ignore -v` and inspect nested ignore files / global excludes before changing policy.
-- Generated `src/antiyoke.egg-info/` is present and needs an explicit `*.egg-info/` ignore rule. Python bytecode and pytest cache are already covered.
-- Tracked inventory: `.gitignore`, four existing Project Logs files, and `pyproject.toml`. New package and test files are still untracked; no staging or commit is reported.
-- Persistence design remains at proposal stage: separate immutable original transcript, revisable debate-derived state, shared product-wide knowledge, and disposable retrieval/cache artifacts. SQLite is a candidate for structured transactional local data, not yet a selected implementation.
-
-## 2026-11-30 — Repository ignore policy and persistence topology proposal
-- User inspected the ignored `logs/` directory. It contains only `logs/model-tests/` with two generated Ministral 8B test outputs (approximately 5.26 MB and 5.60 MB). The separate `Project Logs/` directory contains the canonical tracked documentation.
-- `git check-ignore -v` showed the broad ignore pattern originates in the repository `.gitignore`; no global excludes file was configured, `.git/info/exclude` has only template comments, and `.pytest_cache/.gitignore` is the only nested ignore file.
-- User reports the ignore-file correction is complete. Intended rules: ignore `logs/model-tests/` specifically, do not ignore all of `logs/`, and ignore generated `*.egg-info/`. The final diff and staged status were not supplied after the edit; verify before committing.
-- Proposed persistence topology for evaluation: (1) small central catalog database for debate identity/listing/lifecycle metadata; (2) physically isolated storage directory/database per debate containing its immutable original transcript, revisable derived state, attachments and debate-local retrieval artifacts; (3) separate shared-knowledge store for ethical/argumentative and empirical research material. This is a proposal intended to strengthen isolation beyond application-level `debate_id` filtering in a single database.
-- Candidate engine: Python standard-library SQLite for catalog and debate-local structured records. Shared knowledge storage and vector/index technology remain open; no assumption that SQLite alone is the final RAG/vector solution.
-- Debate directory ownership should include all debate-private artifacts, so deletion can remove the complete owned unit. Proposed deletion lifecycle: durable deleting marker in catalog; close database/index/file handles; remove debate directory and sidecars; remove catalog record; recover incomplete deletion at startup. Do not claim forensic erasure.
-- Transcript messages remain the canonical source of truth; application-level immutability and provenance are required. Derived claims, assessments, summaries and argument-state records are revisable and must point to source message IDs. Debate-private records must not be written to shared knowledge. Search/index APIs must require explicit scope.
-- Status: architecture proposal only. No persistence schema, migration, database, repository module, archive, deletion routine, RAG index or acceptance tests have been implemented.
-- Next: decide whether to adopt the central-catalog + per-debate-store + separate-shared-knowledge topology; then specify entities, constraints, transaction boundaries, deletion recovery and deterministic tests before coding.
-
-## 2026-11-30 — Persistence topology approved; schema baseline v1.0
-- User approved the proposed topology: central SQLite catalog; one isolated database and owned directory per debate; physically separate shared-knowledge store.
-- Detailed baseline recorded in `AntiYoke_Persistence_Architecture_v1.0.md`.
-- Catalog owns debate identity and lifecycle only. Each debate store owns its canonical append-only transcript, debate-derived claims/relations/status events/assessments/evaluations, attachments, and all debate-local indexes/caches. Shared knowledge owns reusable ethical/argumentative and empirical research records with source/document provenance.
-- Transcript messages are append-only through ordinary operations and protected from SQL UPDATE/DELETE; whole-debate deletion removes the owned database and directory. Derived state remains revisable and provenance-linked. Epistemic and debate statuses are separate event dimensions.
-- Deletion contract: durable `deleting` tombstone, block access, close handles, validate path containment, remove full debate-owned directory including SQLite sidecars/indexes/caches, then finalize catalog removal; startup retries interrupted deletions. Archive/restore does not move or rewrite debate data.
-- RAG is explicitly downstream: current-debate retrieval and shared-knowledge retrieval have separate scopes. No vector database, embedding model, chunking, reranking or ingestion policy has been selected.
-- No persistence code or database has been created yet. Next: implement connection/migration foundations and a tested catalog/debate-store vertical slice before adding RAG.
+**Historical implementation boundary:** no application database or debate workflow was created by the standalone schema experiment or the packaging bootstrap. Current repository status is stated only in the authoritative technical snapshot above; historical “next step” instructions in this sequence are superseded by that snapshot and the current roadmap in Master Project Design v2.0.
 
 ## 2026-12-01 — Master Project Design v1.0 adopted as the canonical blueprint
 
@@ -2488,7 +2017,7 @@ This was a documentation update only. No repository source or configuration file
 
 ### Canonical documentation boundary
 
-The canonical design is `AntiYoke_Master_Project_Design_v1.6.md`; the decision/chronology record is `Master_Project_Log_v14.3.md`. This file is the technical authority. The separate Project Readiness & Roadmap Review and Documentation Audit are retired as living documents. Their durable technical execution guidance is recorded here and in the design; the source files remain unchanged for recovery/reference only.
+The canonical design is `AntiYoke_Master_Project_Design_v1.6.md`; the decision/chronology record is `Master_Project_Log_v14.5.md`. This file is the technical authority. The separate Project Readiness & Roadmap Review and Documentation Audit are retired as living documents. Their durable technical execution guidance is recorded here and in the design; the source files remain unchanged for recovery/reference only.
 
 ### Immediate execution gate — Slice 1A
 
@@ -2524,3 +2053,33 @@ This entry records documentation consolidation only. No application source, conf
 ## 2026-12-04 — Semantic clean pass 1
 
 Removed the duplicated product/behaviour decision narrative and debate-source chronology from this technical log. Their authoritative decision history remains in Master Project Log v14.3, and current requirements remain in Master Project Design v1.6. Technical ownership, data-flow contracts, runtime experiments, repository facts, implementation evidence and unresolved technical decisions remain here. No implementation status was upgraded by this editorial pass.
+
+
+## 2026-12-04 — Semantic clean pass 3
+
+Consolidated the repeated 29–30 November standalone-schema, repository-reconnaissance, editable-install diagnosis, packaging-bootstrap and persistence-topology chronology into one technical history record. Retained the standalone artifact's eight passing tests as evidence about that artifact only; retained the subsequent absence of integrated persistence, the corrected package/import naming, the two package smoke tests and `pip check` report as historical user-provided verification; and retained the 30 November physical shared-store approval plus its 4 December reopening/deferral. Superseded historical next-step instructions now explicitly defer to the authoritative technical snapshot and Master Project Design v1.6. No repository source, configuration, schemas, tests or runtime files were changed or executed.
+
+
+## 2026-12-04 — Semantic clean pass 4
+
+Consolidated the benchmark design, superseded synthetic-dialogue proposal, authentic-source governance and user-supplied video-transcript history into one technical record. Retained the rubric weights, critical-error categories, coverage themes, annotation requirements, case representation, comparison protocol and the decisive reference-only restriction on the two supplied video transcripts. Removed obsolete instructions to author B01/B02 fictional dialogues and to ingest or annotate those two transcripts. The Master Project Log retains the decision chronology and transcript-derived qualitative lessons; Design v1.6 remains the current product/validation authority. No benchmark data, annotations, runner, application code or tests were created or executed.
+
+
+## 2026-12-04 — Cross-document consistency audit (semantic clean pass 5)
+
+Cross-checked the canonical design, decision log and technical log for alignment. The design wording in Section 5.4 was ambiguous about whether shared knowledge required a physically separate store. Design v1.7 resolves this by describing a three-way logical ownership boundary while retaining the explicit deferral of physical storage selection in Section 6.1. The technical log's current snapshot already reflected the deferred decision and required no change to implementation facts. The 30 November approval and 4 December reopening remain preserved as historical chronology. No repository code, tests or runtime configuration were changed or executed.
+
+
+## 2026-12-04 — Requirement traceability alignment (semantic clean pass 6)
+
+Master Project Design v2.0 now assigns each major requirement a primary owning module, supporting modules, design references and required validation evidence. This improves implementation traceability but does not change the repository implementation snapshot in this log. No feature should be marked implemented or verified merely because it appears in the traceability matrix. AY-29–AY-36 remain planned acceptance definitions, not executed tests. The shared-knowledge architecture diagram now explicitly labels physical persistence as deferred. No repository inspection, code change or test execution occurred in this documentation-only pass.
+
+
+## 2026-12-04 — Roadmap acceptance criteria alignment (semantic clean pass 7)
+
+The current roadmap now specifies stronger evidence expectations for persistence failures/migrations, source-message and correction integrity, asset/import provenance, partial deletion, model adapter failure handling, reviewed debate-intelligence cases, corpus prototype selection, benchmark leakage/reproducibility and release validation. This changes the future verification plan only. It does not change the last reported repository snapshot or mark any feature/test complete. No repository code, tests or runtime configuration were inspected, changed or executed during this documentation-only pass.
+
+
+## 2026-12-04 — Security design alignment (semantic clean pass 8)
+
+The design now contains an explicit threat model and release validation requirements. This changes the target security specification only; the last reported repository snapshot remains unchanged and does not establish that any security control is implemented. Future implementation work must validate path ownership, import limits, cross-debate isolation, prompt-injection boundaries, network behaviour, log privacy and deletion failure handling. No repository code, tests or runtime configuration were inspected, modified or executed in this documentation-only pass.

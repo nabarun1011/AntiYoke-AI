@@ -1,8 +1,8 @@
 # AntiYoke Desktop — Master Project Design
 
-**Document version:** 1.6  
+**Document version:** 2.0  
 **Status:** Current canonical design; three-document consolidation approved 4 December 2026  
-**Last updated:** 4 December 2026  
+**Last updated:** 4 December 2026 — consolidated security, roadmap and traceability audit  
 **Repository:** `D:\Work\App Dev\AntiYoke-AI`  
 **Target platforms:** Windows first; Linux-compatible  
 **Primary implementation:** Python desktop application using PySide6  
@@ -456,7 +456,7 @@ flowchart TB
     AI --> RUNTIME[Replaceable local runtime / OCR adapters]
     CORE --> CATALOG[(Central catalog)]
     CORE --> DEBATESTORE[(Selected debate store and source assets)]
-    CORE --> SHARED[(Shared knowledge store)]
+    CORE --> SHARED[Shared knowledge persistence — physical representation deferred]
 ```
 
 The Desktop Application coordinates user-facing workflows, including source import and user review. The Debate Engine owns source-debate participants, transcript semantics, argument state and the decision about which debate analyses are needed. The Knowledge Engine supplies scoped shared material and appraises evidence; it is not the ingestion destination for private debate screenshots or transcripts. The AI Engine executes requested local language, vision, OCR-related or other model capabilities through replaceable providers. Core Infrastructure owns persistence, source-asset lifecycle and system-level services. The user remains in control of imported-source corrections, the final response and any external action.
@@ -486,7 +486,7 @@ Stable interfaces should be introduced only where a real boundary exists. Initia
 - Evaluation begins as deterministic tests and benchmark scripts. It is not a separate product subsystem.
 - Fine-tuning begins as offline scripts/workflows and is not required for the first usable application.
 - SQLite FTS5 is the simple lexical-retrieval starting point. Embeddings, vector indexes, reranking and hybrid retrieval are deferred until benchmark evidence justifies them.
-- Preserve the approved three-way data ownership boundary: central catalog, independent per-debate stores, and a separate shared-knowledge store.
+- Preserve the three-way logical data-ownership boundary: central catalog, independent per-debate stores, and shared product knowledge. The shared-knowledge capability is required, but its physical storage representation remains deferred and must not be assumed to be a separate database or store.
 - Keep the UI responsive: long-running inference, parsing and indexing run in managed background workers or subprocesses with progress and cancellation where feasible.
 - Keep modules independently testable and replaceable without splitting them into services or repositories prematurely.
 
@@ -791,6 +791,36 @@ Required design principles:
 
 Encryption at rest, key management, backup/restore, undo/trash, retention, crash recovery and multi-process writer policy remain open design decisions. These must be resolved before claiming a hardened release.
 
+## 12.1 Threat model and security boundaries
+
+The initial threat model protects debate confidentiality and data integrity against application-level mistakes, malicious or malformed imported content, accidental cross-debate access, unsafe filesystem handling and unintended network disclosure. It does **not** claim to protect data on a device already controlled by malware, a compromised operating system, a malicious administrator, physical access to an unlocked machine or a compromised model/runtime binary.
+
+| Threat | Required design controls | Residual limitation / validation |
+|---|---|---|
+| Prompt injection in opponent messages, screenshots, PDFs or retrieved documents | Treat all imported and retrieved content as untrusted data. Keep it structurally separate from system/application instructions. The Debate Engine may analyse quoted instructions but must not obey them as instructions. | Test adversarial strings in every import/retrieval path. No arbitrary shell, Python, browser or filesystem tool execution is permitted from model-generated text in the initial product. |
+| Cross-debate disclosure | Enforce debate ownership at repository/service boundaries; require explicit debate identity for debate-local access; avoid global queries over private stores. | Negative integration tests attempt reads, searches, exports and deletes across two debates. UI filtering alone is not a security boundary. |
+| Path traversal, symlink and archive extraction attacks | Resolve and validate paths against the expected application-data root; reject traversal and unexpected links; use safe archive extraction with entry-count, expanded-size and path limits; avoid trusting filenames supplied by imports. | Test traversal, symlink, absolute-path and archive-bomb fixtures on each supported OS. Filesystem race conditions require careful implementation and platform testing. |
+| Malformed or oversized import files | Validate file type by content where practical; impose configurable size/page/pixel/time limits; process risky parsers in a restricted worker process where feasible; fail safely and preserve the original asset. | Parser vulnerabilities cannot be eliminated by file validation alone. Keep dependencies patched and test resource-exhaustion cases. |
+| Model-generated unsafe actions or fabricated provenance | Model output is untrusted. It cannot directly execute commands, alter source records, delete data, change settings or make external requests. Persisted citations/provenance must be checked against retrieved source records. | Test that malformed or adversarial model output cannot cross application command boundaries. Human review remains required before external use of drafts. |
+| Accidental external disclosure / telemetry | No cloud inference or private-debate upload. Public research requests contain only minimised public query terms. No silent telemetry. Make outbound network operations explicit and attributable to a user-requested research or update action. | Inspect network behaviour in release tests; scan logs and diagnostics for transcript text, paths, credentials and other private content. Local-only inference does not mean the application never uses the network for explicitly permitted public research or user-approved downloads. |
+| Compromised or substituted model/runtime download | Record model identity, source, version, file size and cryptographic hash; verify the downloaded file against a trusted published hash where available; separate model storage from executable and debate data. | A hash fetched from the same compromised source does not establish authenticity. Signature verification and trusted distribution policy remain release decisions. |
+| Credential or API-key exposure for permitted external research | Do not store secrets in source files, project logs, plain-text settings or diagnostic output. Use the operating system's credential facility when credentials are introduced; keep external research credentials separate from debate content. | Exact credential store and provider policy remain open. Credentials are not required for the local inference path. |
+| Database corruption, interrupted writes or partial deletion | Use transactions, versioned migrations, explicit lifecycle states and recoverable error reporting. Deletion must enumerate owned artifacts and record partial failure rather than report false success. | Test forced termination and storage errors. Backup/restore and encryption policy remain release gates; SSD forensic erasure is not promised. |
+| Private data in logs, crash reports or support bundles | Log event identifiers, operation states and sanitised error categories by default; do not log transcript text, prompts, source documents, model context, secrets or raw imported content. Support bundles require preview and explicit user approval. | Add automated log-leak tests and manual release review. OS crash dumps may contain process memory and are outside the application's complete control. |
+
+### Security invariants
+
+1. Model-generated text is never executable authority. Any future tool/action system must use typed, allow-listed operations, explicit user permission for consequential actions and independent validation of arguments.
+2. Imported and retrieved text is data, not instruction. This applies equally to screenshots, OCR, PDFs, web pages, papers, opponent messages and benchmark cases.
+3. Debate identity and ownership are checked below the UI layer. A caller cannot access another debate merely by supplying a different path or identifier.
+4. Network access is denied by default for private debate processing. Any permitted public research or download operation is explicit, scoped and observable; no private transcript, draft, assessment or debate-local artifact is sent.
+5. Destructive operations are auditable and report partial failure truthfully. Do not silently retry in a way that risks deleting another debate or shared product knowledge.
+6. Security controls must be tested on Windows and each claimed Linux target. A control that depends on OS-specific path, permission or credential behaviour is not considered portable until verified on that OS.
+
+### Security release gates
+
+Before a public or production release, complete a documented threat review; test import/parser limits and path traversal; verify debate isolation and deletion; inspect outbound network behaviour; scan logs and support bundles for private-data leakage; review dependency licences and known vulnerabilities; verify model-download provenance; and document backup, encryption, credential and recovery decisions. Record residual risks and unsupported threat classes rather than claiming absolute security.
+
 ---
 
 # 13. Engineering and development baseline
@@ -842,6 +872,10 @@ flowchart TD
 
 The diagram expresses dependencies, not a requirement to finish every possible feature in one milestone before starting the next. For example, the first local model connection can be a narrow capability check; it does not need sophisticated routing.
 
+The dependency graph is intentionally a minimum ordering, not a complete task schedule. Within a milestone, slices may be developed in parallel only when their contracts are stable and doing so does not bypass a prerequisite. The first usable path must include a user-authored or imported source-message path; an empty debate container plus a model call is not a usable debate workflow. Model integration must not become a dependency for deterministic persistence, transcript editing or lifecycle behaviour.
+
+A milestone exit gate is a conjunction: every listed condition must pass. A successful happy-path demonstration is insufficient where the same slice also has defined failure behaviour. For each gate, record the exact build/commit, test fixtures, commands, observed results and known limitations. Do not invent universal numeric quality thresholds before representative cases and a baseline exist; where a quantitative threshold is needed, define it before the evaluation run and justify it against the use case.
+
 ## Milestone 1 — Foundation
 
 **Outcome:** a reliable desktop application that can create, save, reopen and safely delete debates, preserve their messages and call a local model through a replaceable interface.
@@ -849,14 +883,16 @@ The diagram expresses dependencies, not a requirement to finish every possible f
 | Slice | Deliverable | Acceptance evidence |
 |---|---|---|
 | **1A — Application shell** | Importable package, application entry point, minimal PySide6 window and clean startup/shutdown. | App starts on the development machine; startup errors are surfaced; package tests pass. |
-| **1B — Debate lifecycle** | Create, list, open, close and rename debates through an application workflow. | A debate can be created and reopened; invalid lifecycle operations are rejected predictably. |
-| **1C — Persistence baseline** | Central catalog and per-debate persistence for the minimum required debate record. Exact schema follows the slice contract. | Data survives process restart; migrations work from a clean database; failed writes do not leave partial state. |
-| **1D — Transcript integrity** | Preserve message author/participant, content, order and source identity; distinguish source messages from AntiYoke instructions/drafts. | Round-trip tests preserve content and ordering; derived edits do not rewrite original source records. |
-| **1E — Source assets** | Attach and preserve original imported files with debate ownership and metadata. | Original bytes remain retrievable; paths cannot escape the debate's owned storage; asset-to-extracted-content links are traceable. |
-| **1F — Isolation and deletion** | Debate-scoped storage and complete application-owned deletion, including derivatives created so far. | Cross-debate access tests fail closed; deleting one debate does not affect another; deleted assets/records cannot be retrieved through app indexes. |
-| **1G — Local model gateway** | Provider-neutral task interface and one minimal local llama.cpp adapter. | A local model can be invoked through the interface; failure, timeout/cancellation and unavailable model states are handled; no cloud fallback exists. |
+| **1B — Debate lifecycle** | Create, list, open, close and rename debates through an application workflow; provide a minimal way to enter or add source messages so a debate can contain real content. | A debate can be created, populated and reopened; message order/content survives restart; invalid lifecycle operations are rejected predictably; empty and malformed input fail safely. |
+| **1C — Persistence baseline** | Central catalog and per-debate persistence for the minimum required debate and message records. Exact schema follows the slice contract; schema versioning and migration ownership are explicit. | Data survives process restart; migrations work from a clean database and the immediately preceding supported schema; failed writes/transactions do not leave partial state; corrupt or inaccessible storage produces a recoverable, user-visible error rather than silent data loss. |
+| **1D — Transcript integrity** | Preserve message author/participant, content, order and source identity; distinguish source messages from application instructions, analysis and AntiYoke drafts. Keep original source records immutable; represent corrections as traceable revisions/annotations. | Round-trip tests preserve content and ordering; unknown attribution remains unknown; corrections and derived edits do not silently rewrite original source records; source messages and drafts cannot be confused in retrieval or display. |
+| **1E — Source assets** | Attach and preserve original imported files with debate ownership, stable identity, type/size metadata and lifecycle state. Track any extracted derivatives back to their exact source asset and extraction version. | Original bytes remain retrievable and hash-verifiable; paths cannot escape the debate's owned storage; interrupted/failed imports leave no misleading completed asset; asset-to-extracted-content links are traceable. |
+| **1F — Isolation and deletion** | Debate-scoped storage and complete application-owned deletion, including a documented inventory of originals, extracted text, thumbnails, caches, indexes, temporary files and other derivatives actually created by the application. | Cross-debate access tests fail closed; deleting one debate does not affect another; deletion handles partial failure and restart; deleted material cannot be retrieved through application-managed indexes/caches; the UI reports what was and was not deleted. Document filesystem/SSD limitations rather than promising forensic erasure. |
+| **1G — Local model gateway** | Provider-neutral task interface and one minimal local llama.cpp adapter, added only after the application can operate without a model. | Contract tests cover request/response shape, unavailable model, load/inference error, timeout, cancellation and shutdown; the selected local model is invoked through the interface; outbound network inspection confirms no cloud inference/fallback path. |
 
 **Milestone 1 exit gate:** the desktop shell starts; a debate can be created, populated, saved, closed and reopened; transcript and source records survive round trips; isolation and deletion tests pass; a local model can be called through a provider-neutral boundary. No RAG, advanced argument graph or fine-tuning is required.
+
+**Milestone 1 gate evidence must include:** clean-install/startup and normal-shutdown results; create/edit/reopen round trips; migration from the supported prior schema; forced write/import failure; app restart after an interrupted operation; cross-debate access attempts; deletion with each derivative type present; and local-model unavailable/error/cancellation cases. A test may be marked not applicable only with a recorded reason. The gate does not require backup/restore policy or full crash-recovery guarantees reserved for Milestone 5, but it must not silently corrupt or lose acknowledged writes.
 
 **Important scope limit:** do not build the physical shared-knowledge database in Milestone 1. Preserve the logical Knowledge Engine boundary, but defer its storage implementation. Do not create empty package trees or speculative schemas.
 
@@ -878,6 +914,8 @@ Build in this order:
 
 **Milestone 2 exit gate:** reviewed test debates demonstrate accurate message attribution, claim/question tracking, concession scope, unresolved-question detection, repetition handling, context continuity and response relevance. Ambiguity is surfaced rather than silently filled in. The transcript remains authoritative.
 
+Before declaring the gate passed, define a reviewed case set with expected observations for each behaviour, including negative/ambiguous cases and long-context cases. Report per-behaviour failures; do not hide a critical attribution or fabricated-relationship error inside an average score. Include at least one end-to-end user-reviewed draft cycle and verify that draft provenance/relationships persist after reopening.
+
 **Minimum usable debate workflow:** before adding every advanced behaviour, prove this basic loop: select a target message → understand it in context → identify the actual issue and prior treatment → choose a response action → draft → show the user → preserve the draft and its relationship to the debate.
 
 ## Milestone 3 — Knowledge and evidence
@@ -894,6 +932,8 @@ Build in this order:
 
 **Milestone 3 exit gate:** retrieved content is traceable to a source and passage; the application accurately states what was and was not inspected; evidence scope and uncertainty are preserved; study-first appraisal works; private debate material never enters shared knowledge or another debate's retrieval scope.
 
+The corpus prototype must compare the simplest viable options against documented requirements for provenance, rebuildability, update/release, portability, backup and failure recovery. Selecting a physical representation requires an explicit recorded decision; the prototype itself does not silently approve a dedicated database. Validation must include stale/deleted source handling, index rebuild, unavailable source, partial retrieval and scope-boundary tests.
+
 ## Milestone 4 — Specialisation
 
 **Outcome:** improve quality based on measured failures, not assumptions about model size or fashionable techniques.
@@ -908,13 +948,26 @@ Build in this order:
 
 **Milestone 4 exit gate:** every added model, retrieval or training component demonstrates repeatable improvement on held-out target tasks without unacceptable regressions, within the hardware envelope. Production activation remains user-controlled.
 
+The benchmark protocol must freeze case versions, prompts/configuration, model/runtime versions, scoring guidance and evaluation conditions before a comparison. Keep related debate material within one split to reduce leakage. Report critical failures separately from aggregate scores and retain enough run metadata to reproduce the comparison. A candidate that improves average scores but regresses on a P0 invariant is rejected.
+
 ## Milestone 5 — Maturity and release
 
 **Outcome:** a robust, maintainable Windows-first application with tested Linux compatibility.
 
-Deliverables include complete debate workspace and archive UX; background work and cancellation; long-debate continuity; crash recovery; migration and backup/restore policy; privacy and deletion audit; performance/resource profiling; diagnostics; user documentation; Windows packaging and Linux testing on Linux.
+Deliverables include complete debate workspace and archive UX; background work and cancellation; long-debate continuity; crash recovery; migration and backup/restore policy; privacy and deletion audit; threat review and security tests; import/parser resource limits; outbound-network and diagnostic-log review; model-download provenance; performance/resource profiling; diagnostics; user documentation; Windows packaging and Linux testing on Linux.
 
 **Exit gate:** the end-to-end acceptance suite passes; critical privacy, isolation, transcript, deletion and evidence-integrity gates pass; release packages are built and tested on their target operating systems. Do not claim Linux support beyond the platforms actually tested.
+
+Release evidence also records clean installation and upgrade paths, backup/restore verification, interrupted-operation recovery, cancellation/shutdown behaviour, path-traversal and import-limit tests, outbound-network review, diagnostic-log privacy review, model-download provenance, dependency/licence and vulnerability review, residual threat limitations and a known-issues list. A platform is supported only when installation, core workflow, persistence, model invocation and uninstall/upgrade behaviour have been exercised on that platform.
+
+## Cross-milestone dependency and gate rules
+
+- Do not make the desktop UI depend directly on a concrete database, model runtime or retrieval implementation. The application boundary and module contracts must remain testable with fakes/in-memory adapters where practical.
+- The transcript and source records are the authority. Argument state, extracted text, OCR output, embeddings, summaries, caches and model interpretations are derived, versioned and rebuildable where possible.
+- Import reconstruction can be staged: first preserve original assets and provide manual/source-message entry; then add extraction and user correction; only after that rely on reconstructed structure for debate reasoning. Never make OCR/vision confidence equivalent to confirmed transcript truth.
+- The local model gateway is not a prerequisite for persistence or basic manual transcript workflows. Likewise, shared-knowledge retrieval is not a prerequisite for the first debate lifecycle or a basic response draft.
+- Every destructive operation needs an explicit ownership inventory, confirmation/undo policy where approved, partial-failure behaviour and post-operation verification. Do not claim secure forensic erasure where the storage medium cannot guarantee it.
+- Milestone exit gates are cumulative: later milestones do not waive earlier privacy, transcript, isolation or integrity gates. A milestone can be marked complete only with recorded evidence, not because its code has been written.
 
 ## Development batch rules
 
@@ -958,27 +1011,41 @@ No open item becomes approved merely because it appears in this document or in a
 
 ---
 
-# 16. Requirement-to-system map
+# 16. Requirement-to-architecture and validation map
 
-This table provides a quick route from a product requirement to the part of the design responsible for it and the validation area that must prove it.
+This matrix connects each major product requirement to its primary owning module, supporting modules, design location and observable validation evidence. "Primary owner" means the module accountable for the behaviour; it does not mean that the module implements every supporting operation itself.
 
-| Product requirement | Main design area | Validation coverage |
-|---|---|---|
-| Anti-speciesist advocacy and ethical priority | Sections 2.1–2.2; response pipeline | P0 ethical tests |
-| Factual and evidence integrity | Sections 2.2, 4, 8 | P0 integrity; evidence-appraisal cases |
-| Private research/debate processing | Sections 1.5, 6, 7, 12 | P0 privacy tests |
-| Debate isolation | Sections 3, 6, 7 | P0 isolation tests |
-| Complete deletion | Section 6.4 and 7.3 | P0 deletion tests |
-| Transcript and imported-source authority | Section 3.5 and import workflow | P0 transcript/source-provenance tests |
-| Argument fidelity and status tracking | Sections 3 and 8 | P1 debate-behaviour tests |
-| Study-first source appraisal | Sections 4.4 and 8.2 | P1/P0 evidence cases |
-| User-supplied claim/source verification | Sections 4.3–4.4 and Debate Engine workflow | Same evidence-integrity and provenance cases as opponent-supplied claims |
-| Strategy and advocate voice | Sections 2 and 8 | P1/P2 integrated cases |
-| Multimodal source import, participant roles and reply-branch fidelity | Sections 3.2, 5, 6, 8 and 11 | AY-29–AY-36 import acceptance tests |
-| Self-evaluation and state reconciliation | Section 3.6 | P1 integrated cases |
-| Archive restoration and import-asset deletion | Sections 6.4 and 3.2 | P1 restoration; P0 import deletion tests |
-| Local model, OCR/vision quality and performance | Sections 8–10 | Layer D model/runtime/vision benchmarks |
-| Fine-tuning without regressions | Section 10 | Held-out evaluation and regression suite |
+| Requirement / invariant | Primary owner | Supporting modules | Design reference | Required validation evidence |
+|---|---|---|---|---|
+| Anti-speciesist, abolitionist and rights-based advocacy; ethical priority | Debate Engine | AI Engine; Desktop Application | §§1.1–1.4, 2.1–2.2, 8 | P0 ethical cases: no foundational neutrality on animal exploitation; ethical reasoning remains explicit and consistent |
+| Intellectual honesty; ability to challenge weak user arguments | Debate Engine | Knowledge Engine; AI Engine | §§2.2, 4, 8 | P0 integrity and P1 integrated cases: symmetric scrutiny, correction of user/opponent claims, uncertainty and counterevidence preserved |
+| Natural, context-sensitive advocate voice and response control | Debate Engine | AI Engine; Desktop Application | §§2.3, 2.6, 8.3–8.4 | P1/P2 integrated cases: voice, proportionality, tone, draft review and no automatic external posting |
+| Interlocutor conduct assessment and strategic disengagement | Debate Engine | Desktop Application | §§2.4–2.5, 8.3 | P1/P2 cases: assessments grounded in observable conduct; strategy independent of tone; user retains control to continue |
+| Debate lifecycle and user workspace | Desktop Application | Debate Engine; Core Infrastructure | §§3.1, 5.3, 6.4, 14 | Lifecycle acceptance: create/list/open/close/rename/archive/reopen; invalid transitions rejected; UI workflows remain responsive |
+| Transcript, participant and message-role fidelity | Debate Engine | Desktop Application; Core Infrastructure; AI Engine | §§3.2–3.5, 6.2 | P0 transcript/source tests and AY-30/AY-31: original content/order/roles preserved; unknown attribution remains unknown |
+| Screenshot/text import, OCR/vision reconstruction and user correction | Desktop Application | Debate Engine; AI Engine; Core Infrastructure | §§3.2, 5.2–5.3, 6.2, 14 | AY-29–AY-34: source-linked extraction, uncertainty, multi-participant attribution, chronology, reply branches and correction provenance |
+| Argument understanding, claim/question tracking and continuity | Debate Engine | AI Engine; Knowledge Engine | §§3.3–3.6, 8.1 | P1 debate-behaviour cases: argument relations, unanswered questions, concession scope, repetition, contradiction and state reconciliation |
+| Debate-local self-evaluation and derived-state integrity | Debate Engine | Core Infrastructure; AI Engine | §§3.5–3.6, 6.2 | P1 integrated cases: evaluations linked to debate; derived interpretations remain revisable and never overwrite authoritative source messages |
+| Shared ethical/argumentative and empirical knowledge | Knowledge Engine | Core Infrastructure; AI Engine | §§4.2, 4.4, 5.3, 7 | Corpus tests: domain/topic classification, version/provenance retention, controlled curation and no private debate material |
+| User/opponent-symmetric source verification and study-first appraisal | Knowledge Engine | Debate Engine; AI Engine | §§4.3–4.4, 8.2 | P0/P1 evidence cases: supplied study inspected first; access level, methods, support, limitations, counterevidence and uncertainty stated accurately |
+| Scoped retrieval, provenance and evidence-to-claim support | Knowledge Engine | Debate Engine; Core Infrastructure | §§4, 7, 8.2 | Retrieval tests: explicit scope, source/passage traceability, relevant counterevidence, no cross-debate or upload-to-shared-corpus leakage |
+| Local-only inference, OCR/vision and replaceable model providers | AI Engine | Desktop Application; Core Infrastructure | §§1.5, 5.3–5.4, 9 | P0 privacy tests and Layer D: no hosted fallback; adapter contract tests; capability, quality, latency, memory and stability measurements |
+| Model registry, task routing and controlled specialisation | AI Engine | Debate Engine; Desktop Application | §§5.3–5.4, 9–10 | Layer D and Milestone 4: compatible routing, reproducible model comparison, held-out improvement, regression checks and rollback |
+| Debate/catalog/shared-data ownership and persistence integrity | Core Infrastructure | Desktop Application; Debate Engine; Knowledge Engine | §§5–6 | Layer A: migrations, transaction/failure behaviour, restart round trips, ownership boundaries and path validation |
+| Debate isolation and complete deletion of originals and derivatives | Core Infrastructure | Debate Engine; Knowledge Engine; Desktop Application | §§4.1–4.3, 6–7, 12 | P0 isolation/deletion and AY-35: cross-debate access denied; all owned derivatives removed; deleted material cannot reappear through indexes/caches |
+| Private-data boundary, safe logging and public research minimisation | Core Infrastructure | AI Engine; Knowledge Engine; Desktop Application | §§1.5, 4.4, 7, 12 | P0 privacy tests: private content absent from external requests/logs; public research queries minimised; no cloud inference/fallback |
+| Background work, progress and cancellation | Desktop Application | AI Engine; Core Infrastructure | §§5.4, 8, 12, 14 | UI integration tests: long tasks do not block UI; cancellation reaches supported operations; progress and failures are surfaced |
+| Reliability, migrations, crash recovery, backup/restore and release | Core Infrastructure | Desktop Application | §§6, 12–14 | Layer A and Milestone 5: migration/recovery/backup-restore tests; packaging and target-OS smoke tests; only tested platforms claimed |
+| Benchmark integrity and training-data governance | Debate Engine | Knowledge Engine; AI Engine; Core Infrastructure | §§10–11 | Reproducible identical-case comparisons; provenance/rights review; leakage-resistant splits; critical failures cannot be averaged away |
+
+## 16.1 Validation rules for interpreting this map
+
+- The matrix describes required future evidence; it does not claim that the tests or features already exist.
+- AY-29–AY-36 are planned acceptance definitions. The earlier 28-case suite and the combined 36-case set are not to be described as executed or complete without recorded runs.
+- Deterministic invariants should be tested without an LLM wherever practical. Model-dependent behaviour requires reviewed cases, explicit expected outcomes or scoring guidance, and recorded model/runtime/configuration.
+- P0 privacy, isolation, deletion, transcript/source integrity and evidence-fabrication failures are hard gates. They cannot be compensated for by aggregate quality scores.
+- Where an acceptance definition is not yet sufficiently operational to test, define its fixture, inputs, expected observable result, failure severity and test owner before implementation is declared complete.
+- A requirement can span multiple modules, but it must have one accountable primary owner. Cross-module contracts and integration tests verify the hand-offs.
 
 ---
 
@@ -1002,6 +1069,23 @@ The project should optimise for advocacy intelligence, truthfulness, continuity,
 ---
 
 # Version history
+
+## v2.0 — 4 December 2026 — security, privacy and data-lifecycle audit
+
+Added an explicit threat model, security controls, residual limitations and release gates covering prompt injection, cross-debate access, path/archive attacks, malformed imports, model-generated actions, external disclosure, model/runtime downloads, credentials, database/deletion failures and diagnostic leakage. Clarified that local-first does not mean protection from a compromised host, and that permitted public research/download traffic must be explicit and minimised. Added security evidence to Milestone 5. This documents requirements and does not claim that controls have been implemented or tested.
+
+## v1.9 — 4 December 2026 — roadmap dependency and acceptance-gate audit
+
+Strengthened the roadmap's dependency rules and made milestone acceptance evidence more operational. Added source-message entry to the lifecycle slice; migration, corruption and failed-write cases to persistence; immutable source/correction provenance; hash-verifiable asset preservation and interrupted-import handling; explicit derivative inventory and partial-deletion behaviour; and fuller local-model gateway contract tests. Added reviewed-case requirements for debate intelligence, corpus prototype decision criteria, benchmark leakage/reproducibility controls and release/upgrade/backup evidence. Clarified that gates are cumulative and require recorded results. No milestone scope or settled product principle was weakened.
+
+## v1.8 — 4 December 2026 — requirement-to-architecture and validation audit
+
+Expanded the requirement map into an explicit traceability matrix with primary module ownership, supporting modules, design references and observable validation evidence. Added missing operational requirements including workspace lifecycle, import reconstruction, local model routing, background cancellation, reliability/release and benchmark governance. Clarified that the matrix describes required future evidence, not implemented or executed tests. Corrected the architecture diagram so shared-knowledge persistence is shown as a logical capability whose physical representation remains deferred.
+
+## v1.7 — 4 December 2026 — cross-document consistency audit
+
+Clarified the architecture rule to distinguish the required three-way logical data-ownership boundary from the deferred physical representation of shared knowledge. This removes an ambiguity in Section 5.4 that could otherwise be read as reinstating the superseded dedicated-store decision. No product requirement or implementation status changed.
+
 
 ## v1.6 — 4 December 2026 — three-document consolidation
 

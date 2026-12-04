@@ -1,9 +1,9 @@
 # AntiYoke — Master Project Log
 
-**Version:** 14.3  
-**Updated:** 4 December 2026 — semantic clean pass 2  
+**Version:** 15.0  
+**Updated:** 4 December 2026 — final consolidated documentation audit and freeze  
 **Status:** Consolidated project history and current decision record.  
-**Canonical design:** `AntiYoke_Master_Project_Design_v1.6.md`  
+**Canonical design:** `AntiYoke_Master_Project_Design_v2.0.md`  
 **Repository:** `D:\Work\App Dev\AntiYoke-AI`
 
 ## Current project state — authoritative snapshot (4 December 2026; documentation consolidation)
@@ -37,13 +37,13 @@ We are still at the package/bootstrap and architecture-learning stage. The next 
 
 ### Current roadmap control
 
-Use Master Project Design v1.6, Section 14, as the dependency-ordered roadmap. The first planned slices are 1A (application shell), 1B (debate lifecycle) and 1C (persistence baseline), with contracts and tests agreed before implementation. The exact first coding batch still requires a guided lesson and repository inspection; no code change is implied by this plan.
+Use Master Project Design v2.0, Section 14, as the dependency-ordered roadmap. The first planned slices are 1A (application shell), 1B (debate lifecycle) and 1C (persistence baseline), with contracts and tests agreed before implementation. The exact first coding batch still requires a guided lesson and repository inspection; no code change is implied by this plan.
 
 ### Documentation authority — three canonical documents
 
-1. Master Project Design v1.6: intended product, behaviour, architecture and roadmap.
-2. Master Project Log v14.3: significant decisions, rationale, chronology and current project summary.
-3. Architecture & Implementation Log v13.3 (`Architecture_Implementation_Log_v13.3.md`): actual repository, interfaces, commands, tests and verified implementation state.
+1. Master Project Design v2.0: intended product, behaviour, architecture and roadmap.
+2. Master Project Log v15.0: significant decisions, rationale, chronology and current project summary.
+3. Architecture & Implementation Log v13.9 (`Architecture_Implementation_Log_v13.9.md`) — repository facts, interfaces, commands, tests and implementation evidence.
 
 Older audits, readiness reviews and specifications are historical source material only. Durable findings from the 4 December readiness review and documentation audit have been transferred into the three canonical documents; those standalone reviews are retired as living authorities.
 
@@ -929,7 +929,7 @@ The confirmed behavioural principles were:
 - **Behaviour assessment and strategy:** assess observable conduct rather than asserting hidden motives. Distinguish confusion, disagreement, evasion and likely bad faith with uncertainty. Select engagement, challenge or disengagement independently of tone; recommendations to disengage do not prevent the user from continuing.
 - **Response control:** ready-to-post wording is the default output, but the user retains control over whether and where anything is posted. No automatic external posting is implied.
 
-The 29 November discussions also explored interaction-level advocacy objectives, tone presets and assessment frameworks. Proposals were not automatically promoted to approved requirements; the current behavioural specification and roadmap in Master Project Design v1.6 are authoritative. The detailed requirements above are retained here as a concise decision record, not a parallel behavioural specification.
+The 29 November discussions also explored interaction-level advocacy objectives, tone presets and assessment frameworks. Proposals were not automatically promoted to approved requirements; the current behavioural specification and roadmap in Master Project Design v2.0 are authoritative. The detailed requirements above are retained here as a concise decision record, not a parallel behavioural specification.
 
 ## Evidence, knowledge and debate-state decisions — 29–30 November 2026
 
@@ -1081,152 +1081,42 @@ source-derived transcript and editorial analysis are documented
 separately; no model, training data, benchmark or application
 implementation has been changed.
 
-## Consolidated debate archive established --- 29 November 2026
+## Debate archive and source-provenance history — consolidated (29 November 2026)
 
-The user explicitly requested that all personal debate records be
-maintained in **one file**, not one file per debate.
+### Canonical archive and scope
 
-Canonical archive created: `My_Debates.md`
+The user required all personal debate records to be maintained in one combined file: `My_Debates.md`, not one file per debate. The archive initially combined the earlier r/DesiVegans exchange with `Educational-Oil-2584` (nutrition, affordability, supplements, food safety and pesticides) and the exchange with `Adventurous-Cry-2880` (caste-based discrimination, identity, animal exploitation, appeal to nature, preference and animal autonomy). A standalone Debate 1 record remains a historical artifact; the combined archive is canonical. Seven further Reddit exchanges were then added, bringing the archive to nine debates:
 
-It consolidates: 1. The earlier r/DesiVegans discussion with
-`Educational-Oil-2584` (nutrition, affordability, supplements, food
-safety and pesticides). 2. The new r/DesiVegans discussion with
-`Adventurous-Cry-2880` (caste-based discrimination, identity, animal
-exploitation, appeal to nature, preference and animal autonomy).
-
-The new debate was retrieved from the linked Reddit thread, including
-the visible nested replies. The record preserves source wording and
-speaker attribution, then separates argument mapping, debate
-progression, style observations and source limitations. It explicitly
-records that the other participant interpreted the user's argument as
-equating caste oppression with meat consumption, while distinguishing
-that interpretation from the user's stated focus on the justificatory
-logic and animal autonomy.
-
-**Ongoing archive rule (user-confirmed):** append future debate records
-to `My_Debates.md`; do not create separate per-debate files. Keep
-transcript and editorial interpretation distinct. Do not reconstruct
-missing source content or treat these records as automatically approved
-training/benchmark data.
-
-The earlier standalone file for Debate 1 is retained as a historical
-artifact, but `My_Debates.md` is the canonical combined archive going
-forward.
-
-**Status:** consolidated Markdown archive generated; both debates
-present; exact output path and file existence verified. No training
-dataset, benchmark, application integration or model changes have
-occurred.
-
-## Seven additional Reddit debates added to the canonical archive — 29 November 2026
-
-The user supplied seven further Reddit comment links. All seven URLs were opened and the visible target comments plus selected nested reply branches were reviewed. The records were appended to the single canonical `My_Debates.md` file; no separate per-debate artifacts were created.
-
-The seven additional subjects are:
 1. Religion, self-interest, power and animal exploitation (`JaaliDollar`).
-2. Animal lovers, hypocrisy and analogy versus equivalence (`AskIndia`).
+2. Animal lovers, hypocrisy and analogy versus equivalence (AskIndia).
 3. “Victim card”, non-imposition and who is being imposed upon (`mentix02`).
 4. The crab, killing method, pleasure and the right to live (`chestnut909`).
 5. Leftist politics, caste, selective anti-oppression and animal liberation (`bredbuttgem`).
-6. Human-edible animal feed, calorie accounting and a visible user correction of a chart error (`Puzzled-Rip641` and others).
-7. Selective breeding, extinction arguments and the subjective experience of dairy animals (removed `Animal Cruelty !!!` post).
+6. Human-edible animal feed, calorie accounting and soy/corn allocation (`Puzzled-Rip641` and others).
+7. Selective breeding, extinction arguments and dairy-animal experience (a removed “Animal Cruelty !!!” post).
 
-### New calibration insights
+The archive rule is strict: preserve source wording, order, speaker attribution and available edit markers; distinguish transcript from argument mapping/editorial interpretation; include only the direct exchange and relevant connected continuations; exclude unrelated sibling branches and unrelated comments elsewhere in the thread. Do not reconstruct deleted content, infer missing turns from rebuttals, or silently merge separate branches. Record removed/edited content, collapsed branches, relative-only timestamps, attribution uncertainty and other access limitations where relevant. The nine records are qualitative source material, not independently verified factual evidence or automatically approved benchmark/training data.
 
-- The user can explain their ethical motivation in a reflective, comparatively calm way when the source author is already sympathetic (the “Leftist veganism” reply). The default voice must not be reduced to confrontation.
-- The user explicitly distinguishes an analogy about the structure of moral inconsistency from a claim that two acts are identical in all respects. AntiYoke should explain both the shared structure and the limits of an analogy.
-- The user distinguishes being questioned by a vegan from imposing a choice on animals who cannot refuse. AntiYoke should clarify whether “imposition” means persuasion, social pressure, coercion or material control.
-- The user tracks interlocutor concessions: one participant says animal exploitation is not ethical but inevitable. AntiYoke should distinguish moral justification from prediction or fatalism.
-- The user openly corrects a mistaken interpretation of a chart (“It's off there”). This is a positive intellectual-honesty signal and should be included in calibration, not overshadowed by confrontational examples.
-- The user argues against treating selectively bred dairy animals as products whose continued existence justifies exploitation, focusing instead on the subjective experience of individuals already born.
-- Several threads contain deleted posts/comments, collapsed replies, edited user comments or only relative timestamps. The archive marks these limitations and does not reconstruct missing content.
+### Retrieval review and correction history
 
-### Data and quality safeguards
+A deep retrieval of seven Reddit threads recovered additional context, including: the opponent's qualified self-interest/power defence in the religion exchange; the analogy's intended structural rather than equivalence claim; the “victim card” opponent's semantic objection and the user's frustration escalation; the crab-thread opponent's clarification that the argument concerned choice/accessibility rather than claiming killing was right; the separate animal-feed claims about the 14% human-edible feed statistic and soy/corn allocation; and further context in the dairy-cattle and Indian caste/political discussions. These details matter to faithful interpretation, but unrelated side branches were not retained in the canonical archive. A deep-retrieval supplement that mixed direct replies with unrelated branches was therefore removed; the nine debate records remained. Deleted/removed source bodies stayed unavailable and were not reconstructed.
 
-- All seven records are source-derived qualitative references, not verified factual evidence. Nutrition, cost, animal-feed, selective-breeding and animal-health claims require independent research before use.
-- Analogy, oppression, “victim card,” whataboutism and goalpost-shifting labels are preserved as arguments or interpretations; AntiYoke must independently evaluate them in context.
-- The archive contains nine debates in total. The sample is broader but still not a representative personality distribution or approved training/benchmark dataset.
-- No model, prompt, training corpus, benchmark, adapter, application code or runtime was changed.
+### User-supplied authoritative transcript corrections
 
-**Canonical archive:** `My_Debates.md`  
-**Status:** Seven records appended and file existence/contents verified in the active workspace.
+The user later supplied or clarified authoritative direct chains. The canonical archive was corrected as follows:
 
-## Deep retrieval of seven Reddit debate threads — 29 November 2026
+- **Debate 1:** added the distinct OP-question branch about concern for nutritionally vulnerable people versus animals, including appeals to animal behaviour in nature, moral agents/patients, muscle-building/macros, the tigress analogy, protein-cost reasoning, and the seitan/soy-chunks/taste/cost exchange. Exchanges 2–4 were clarified as continuations of Exchange 1A (labelled 1A.2–1A.4); Exchange 1B remains a separate branch.
+- **Debate 3:** restored the opening self-interest/God-complex exchange and intervening comments before the longer exchange.
+- **Debate 4:** replaced the incomplete r/AskIndia transcript (linked comment `19sntef6360io`) with the user's complete direct chain, including plant sentience, moral patienthood, breeding, factory farming and the final milk/ghee/butter exchange. Unrelated sibling branches were excluded and the analysis corrected to avoid attributing positions the opponent denied.
+- **Debate 5:** added the direct “victim card” continuation, including the “holier than thou”/“someone” points, subreddit-rule warning, opponent's replies and edits, user's clarification, and exact apology for the insult.
+- **Debate 6:** removed the `dyou897` grocery-store/ethical-purchase branch and, separately, the `MetaCardboard` rape analogy plus the opponent's immediate response. Added the user-supplied continuation with `chestnut909` on moral/scientific progress, accessibility, price, affordability, taste, prior vegan experience and consistency. Excluded branches were not reassigned elsewhere.
+- **Debate 7:** replaced the incorrect “Leftist veganism” transcript with the supplied `Upstairs_Prior3166` exchange on protein/macros, Indian food availability, ethical discomfort, moral agency/patienthood, species-based food norms and animal individuality.
+- **Debate 8:** removed the unrelated `DryEconomics5152` chart branch and associated “Because of feed conversion / It's off there” comments. Added the direct `Puzzled-Rip641` continuation, distinguishing overall livestock-feed composition from soy/corn allocation, including the user's Our World in Data quotation and `No-Potential6442`'s intervening chicken comment.
+- **Debate 9:** replaced the inaccurate transcript with the supplied `Some-Writer-7048` exchange on transition/cattle-care concerns, selective breeding and individual experience, historical/cultural and environmental counterpoints, and scope clarification. Removed an unrelated short clarification/refusal sequence and empty removed-comment placeholders. The construction/development, household cattle, crop-residue, manure, pollution, resource-conversion, methane and water-use discussion was clarified as a continuation of the same conversation, not a separate branch.
 
-Following the user's request to investigate missing messages, all seven source URLs were reopened and public Reddit comment-tree JSON was retrieved. Nested parent/sibling replies were used to extend the records in the canonical debate archive. The expanded material is preserved as a deep-retrieval supplement rather than silently rewriting earlier transcripts.
+Across these corrections, supplied wording, speaker order, spelling/punctuation and meaningful edit markers were preserved. Empty Reddit removal placeholders were removed at the user's direction; deleted text itself was never reconstructed. Transcript-supported positions remain distinct from editorial interpretation. Nutrition, cost, feed, crop-allocation, animal-health and environmental claims remain unverified until independently researched. Analogy, oppression, “victim card”, whataboutism and goalpost-shifting labels are not accepted as automatic classifications; AntiYoke must assess them in context. The user's reflective/calm explanations, explicit distinction between analogy and equivalence, attention to concessions, clarification of “imposition”, and willingness to correct an error are calibration signals; the sample is not a complete or representative personality specification.
 
-### Material recovered / corrections
-- Religion thread: recovered the user's earlier qualified answer on religion and veganism, plus the opponent's extended explicit defence of self-interest, power, family protection and indifference to animal suffering. The later user response is now interpreted in that context.
-- AskIndia thread: recovered the fuller analogy exchange and the user's explanation that the analogy concerns inconsistency between belief and conduct, not identity/equivalence between meat-eating and domestic violence. Also recovered the user's response distinguishing plant consumption from exploiting sentient moral patients.
-- Victim-card thread: recovered further user replies, including a frustration escalation, and the opponent's semantic objection about referring to animals as “someone.” Insults are preserved as historical source text, not adopted as model style guidance.
-- Crab thread: recovered the opponent's explicit clarification that they were not claiming killing animals is right, but arguing about freedom of choice until alternatives are equally available and affordable. This qualification must not be erased in summaries.
-- Animal-feed thread: recovered the opponent's separate challenge to the broader claim about soy/corn being grown for livestock, in addition to the 14% human-edible feed statistic. These are separate empirical claims.
-- Dairy-cattle thread: recovered further political/protest context and an additional user comment about the gradual decline of selectively bred populations. Unrelated political comments remain attributed to their authors and separate from the user's extinction argument.
-- Leftist veganism: recovered the user's longer reply about cultural/historical animal hierarchies and the post author's explicit clarification of the Indian caste/political context. The supplied linked comment is a short reply nested in the larger discussion, not the user's entire contribution.
-
-### Retrieval and data integrity
-- Deleted/removed post and comment bodies remain unavailable; no missing text was reconstructed from rebuttals.
-- Branch context, author attribution and source limitations are kept explicit.
-- The expanded archive is a qualitative source record, not independently verified factual evidence or automatically approved training data.
-- No application code, model, prompt, database, benchmark split or training dataset was changed.
-
-**Updated canonical archive:** `My_Debates_deep_retrieval_v2.md` (98,616 bytes; original `My_Debates.md` retained unchanged because the mounted snapshot is read-only in this session). The revised archive contains the previous nine-debate record plus the detailed retrieval supplement.
-
-## 2026-11-29 — Debate archive scope correction
-
-The deep-retrieval supplement appended to `My_Debates.md` mixed direct debate replies with unrelated comments from other branches of the same Reddit threads. This was not the intended archive scope. The supplement has been removed from the canonical archive. The nine existing debate records remain intact; they already contain the direct exchanges and relevant recovered comments. Archive rule added: include only comments belonging to the same direct debate exchange, and exclude the user's unrelated comments elsewhere in the thread and unrelated side discussions. No debate content was reclassified as a separate debate, and no model, prompt, dataset, benchmark, schema or application code was changed.
-
-## 2026-11-29 — Debate 4 transcript corrected from user's authoritative chain
-
-The user supplied the complete intended direct exchange for Debate 4 (`r/AskIndia`, linked comment `19sntef6360io`). The earlier archive transcript was incomplete: it stopped before the debate's continuation into plant sentience, moral patienthood, breeding, factory farming, and the final milk/ghee/butter exchange. Debate 4 in `My_Debates.md` has now been replaced with the exact chain supplied by the user, preserving wording, speaker order, the edited marker, and the closing exchange. Unrelated sibling comments and other branches are excluded. The argument map and editorial analysis were rewritten to reflect the full exchange and to avoid attributing positions the opponent explicitly denied. This correction is based on the user's supplied transcript; no new external retrieval was used. No application code, model, prompt, schema, database, benchmark or training data was changed.
-
-**Canonical archive:** `My_Debates.md`
-**Scope:** Debate 4 only; other debate records left unchanged.
-
-## 2026-11-29 — Debate 5 continuation supplied by user
-
-The user identified the existing Debate 5 (`r/DesiVegans`, “victim card” / non-imposition exchange) as incomplete and supplied the later direct reply chain. The canonical `My_Debates.md` record now includes the continuation in chronological order: the user's reply addressing the opponent's “holier than thou” / “someone” points and subreddit-rule warning; `mentix02`'s reply disputing the victim framing, addressing the “slow” insult and rule compliance, and adding two edits; and the user's final clarification that the claim was about non-vegans framing questioning as victimisation, not about being unable to answer. The user's apology for the insult is preserved exactly. This is a user-supplied source extension; no unrelated comments from other branches were added. The Debate 5 argument map and source-limitations note were updated accordingly. No application code, model, prompt, database schema, benchmark or training data was changed.
-
-**Canonical archive:** `My_Debates.md`
-**Scope:** Debate 5 continuation only.
-
-## 2026-11-29 — Debate 6 branch correction and continuation
-
-The user directed that the `dyou897` exchange (the grocery-store/ethical-purchase comment and the user's response about survival and nutrition) be removed from Debate 6. Debate 6 now continues from `chestnut909`'s statement that every living creature has a right to live, eat and be free. The user supplied the subsequent direct exchange with `chestnut909`, covering moral progress, scientific progress, accessibility, price, vegan affordability, taste, prior vegan experience and consistency. The supplied comments were added in chronological order, preserving wording and the edited marker. The argument map, editorial analysis and source limitations were revised. The `dyou897` branch is excluded rather than reassigned elsewhere. This update is based on the user's supplied continuation; no external retrieval was used. No application code, model, prompt, database schema, benchmark or training data was changed.
-
-**Canonical archive:** `My_Debates.md`
-**Scope:** Debate 6 only.
-
-## 2026-11-29 — Multi-debate transcript corrections from user-supplied source chains
-
-The user supplied a further set of corrections and complete visible chains for Debates 1, 3, 7, 8 and 9, and requested two additional removals from Debate 6. The canonical `My_Debates.md` was updated as follows:
-
-- **Debate 1:** Added the separate direct reply branch beginning with the OP's question about concern for nutritionally vulnerable people versus animals. The branch includes the opponent's appeals to animal behaviour in nature, the moral-agent/moral-patient exchange, muscle-building and macro claims, the tigress analogy, the user's protein-cost explanation, and the final dispute over seitan, soy chunks, taste and cost. It is kept separate from the other branches in the same thread.
-- **Debate 3:** Added the opening self-interest/God-complex exchange and the intervening comments by `NaturalCreation`, `JaaliDollar` and the user before the previously archived longer exchange. The original longer transcript remains after this prelude.
-- **Debate 6:** Removed `MetaCardboard`'s rape analogy and `chestnut909`'s immediate “profreedom” response at the user's direction. The `dyou897` branch remains excluded as previously requested.
-- **Debate 7:** Replaced the incorrect “Leftist veganism” thread transcript with the user's supplied conversation with `Upstairs_Prior3166`, focused on protein macros, Indian food availability, ethical discomfort, moral agency/patienthood, species-based food norms and the user's explanation of recognising animals as individuals. The argument map and editorial analysis were rewritten to match.
-- **Debate 8:** Removed the unrelated `DryEconomics5152` chart branch and the user's “Because of feed conversion / It's off there” comments. Added the supplied direct continuation between `Puzzled-Rip641` and the user, including the distinction between overall livestock-feed composition and soy/corn allocation, the user's final Our World in Data quotation, and the participant `No-Potential6442`'s intervening chicken comment. The argument map and analysis now reflect the actual metric dispute, not a chart correction.
-- **Debate 9:** Replaced the prior inaccurate transcript with the supplied `Some-Writer-7048` exchange, including the practical transition/cattle-care concerns, the user's selective-breeding and individual-experience response, the opponent's historical/cultural and environmental counterpoints, the user's scope clarification, and the visible Reddit-removed placeholders. The argument map, analysis and source limitations were rewritten.
-
-These are user-supplied transcript corrections and extensions. Spelling, punctuation, phrasing and edit/removal markers are preserved as supplied; missing removed comments are not reconstructed. Transcript text remains separate from interpretation. Empirical nutrition, cost, crop-allocation and animal-health claims remain unverified source claims. No model, prompt, dataset, benchmark, schema, database, runtime or application code was changed.
-
-**Canonical archive:** `My_Debates.md`
-**Scope:** Debates 1, 3, 6, 7, 8 and 9; other debate transcripts remain unchanged.
-
-## 2026-11-29 — Debate 1 branch relationships and Debate 9 transcript refinement
-
-The user clarified that Debate 1's Exchanges 2, 3 and 4 are connected continuations of Exchange 1A, not independent exchanges. In `My_Debates.md`, the main affordability/nutrition discussion is now labelled Exchange 1A; the supplement-safety, cooking/salmonella and pesticides/digestive-discomfort continuations are labelled 1A.2, 1A.3 and 1A.4. Exchange 1B remains a distinct reply branch beginning with the OP's question about concern for animals. A relationship note was added to the Debate 1 structure section.
-
-For Debate 9, the user asked to remove the short “If you could elaborate” / deleted-comment / Vijeta clarification / refusal sequence. That block was removed. The user supplied an additional direct branch about construction and development harms, the ethical perspective of cows, household cattle keeping, crop-residue use, manure, pollution, resource conversion, methane and water use. This branch was added separately after the existing transcript, preserving the supplied wording and speaker order while omitting Reddit interface controls and empty deleted-comment placeholders. The Debate 9 source context, argument map, editorial analysis and source limitations were updated to include the new branch and avoid treating empirical claims as independently verified.
-
-At the user's direction, empty `Reddit-removed comment` / `Removed by Reddit` placeholder blocks were removed from the canonical archive rather than retained as transcript entries. Deleted content is not reconstructed. No model, prompt, dataset, benchmark, schema, database, runtime or application code changed.
-
-**Canonical archive:** `My_Debates.md`
-**Scope:** Debate 1 structure and Debate 9 transcript/analysis; empty deleted-comment placeholders removed from the archive.
-
-## 2026-11-29 — Debate 9 chronology correction
-
-The user clarified that the nature, construction/development, household cattle and environmental-impact material is a literal continuation of the same Some-Writer-7048 / star10111 conversation, not a separate reply branch. Removed the “Additional reply branch” heading and integrated those comments directly into the chronological transcript after the preceding exchange. Updated the source context, argument map and editorial analysis to describe one continuous conversation with a shift in subject matter, while retaining the distinction between the claims discussed. No transcript wording was otherwise changed.
+**Status boundary:** these records document archive curation and source corrections only. They do not establish a verified factual corpus, approved benchmark/training set, model/prompt change or application integration. The archive's exact later file state is not reverified by this documentation consolidation; historical filenames and file-existence checks above describe the earlier work session.
 
 ## 2026-11-30 — Phase 1 behavioural specification opened
 
@@ -1394,7 +1284,7 @@ Documentation/specification update only. No code, prompts, models, schemas, data
 
 The 30 November repository work resolved the editable-install/import-name discrepancy, confirmed the `antiyoke` package name, established the setuptools `src` layout and development dependency metadata, and verified the package bootstrap. These are historical foundation decisions; exact diagnostics, file contents, commands and test evidence are in the Architecture & Implementation Log.
 
-A persistence topology and initial schema were explored and approved at that point. Subsequent repository inspection showed that the schema was not integrated into the current checkout. The later 4 December review reopened the physical shared-knowledge-store choice and deferred that implementation. The current authority is Master Project Design v1.6 and the current-state blocks at the top of these logs; do not implement from the historical 30 November topology entry alone.
+A persistence topology and initial schema were explored and approved at that point. Subsequent repository inspection showed that the schema was not integrated into the current checkout. The later 4 December review reopened the physical shared-knowledge-store choice and deferred that implementation. The current authority is Master Project Design v2.0 and the current-state blocks at the top of these logs; do not implement from the historical 30 November topology entry alone.
 
 ## 2026-12-01 — Canonical Master Project Design v1.0 established
 
@@ -1608,7 +1498,7 @@ No repository source files, package structure, databases, schemas, migrations, R
 2. Confirm whether user-supplied claims/sources should always enter the same verification workflow as opponent-supplied claims, with online public-source research invoked when useful and privacy-safe.
 3. Confirm that “Knowledge Engine” remains a distinct module/service boundary while the Debate Engine owns task planning and debate-specific reasoning.
 
-Historical status: this was the position recorded during the earlier 4 December audit. It was superseded by the subsequent review and the current canonical Master Project Design v1.6. The shared-knowledge physical storage decision remains deferred; the current roadmap is in Design v1.6, Section 14.
+Historical status: this was the position recorded during the earlier 4 December audit. It was superseded by the subsequent review and the current canonical Master Project Design v2.0. The shared-knowledge physical storage decision remains deferred; the current roadmap is in Design v1.7, Section 14.
 
 ## Architecture decision reconciliation — 4 December 2026 (proposed Design v1.4)
 
@@ -1663,9 +1553,9 @@ The user challenged two choices in the previous documentation revision: preservi
 
 ### Canonical document set
 
-1. **Master Project Design v1.6** — product definition, requirements, behaviour, architecture, data boundaries, validation, open decisions and the authoritative dependency-ordered roadmap.
-2. **Master Project Log v14.3** — significant project chronology, decisions, decision rationale and reversals, milestones, blockers and current summary.
-3. **Architecture & Implementation Log v13.3** — repository facts, implementation status, technical decisions, interfaces, commands, experiments, test evidence and implementation progress.
+1. **Master Project Design v2.0** — product definition, requirements, behaviour, architecture, data boundaries, validation, open decisions and the authoritative dependency-ordered roadmap.
+2. **Master Project Log v14.9** — significant project chronology, decisions, decision rationale and reversals, milestones, blockers and current summary.
+3. **Architecture & Implementation Log v13.9** — repository facts, implementation status, technical decisions, interfaces, commands, experiments, test evidence and implementation progress.
 
 Debate archives and source datasets remain project data, not additional governance documents. The readiness review and documentation audit are no longer living authorities. Their durable points have been incorporated into the design/logs: the first implementation slice is 1A; inspect Git/repository/tests before editing; use bounded vertical slices; distinguish design from implementation and test evidence; keep shared-knowledge physical storage open/deferred; and avoid infrastructure-first work.
 
@@ -1688,6 +1578,44 @@ The project is suitable for a small guided foundation slice, not advanced AI/RAG
 
 This revision consolidates document governance and transfers durable findings from the readiness review/audit. It does not alter repository source, configuration, schemas or tests. The implementation baseline remains the latest previously reported baseline unless fresh repository inspection is recorded in the Architecture & Implementation Log. The older source documents remain untouched for recovery; they are not current instructions.
 
+## Documentation baseline freeze — 4 December 2026
+
+**Status:** Frozen for implementation baseline; this is not a claim of completed software or completed runtime verification.
+
+The final consolidated review compared the three canonical documents for product identity, module ownership, data boundaries, transcript/source authority, privacy and security, benchmark governance, roadmap dependencies, acceptance evidence, implementation status and unresolved decisions. The documentation set is now the stable reference for the first implementation phase. Further edits should be driven by a concrete contradiction, a newly approved product decision, implementation evidence, or a necessary clarification—not cosmetic rewording.
+
+### Canonical index and authority
+
+| Canonical document | Current version | Authority |
+|---|---:|---|
+| `AntiYoke_Master_Project_Design_v2.0.md` | 2.0 | Product requirements, intended behaviour, architecture, security/privacy requirements, traceability, open decisions and dependency-ordered roadmap |
+| `Master_Project_Log_v15.0.md` | 15.0 | Project chronology, decisions and rationale, corrections/reversals, milestones and current project position |
+| `Architecture_Implementation_Log_v13.9.md` | 13.9 | Repository/technical facts, interfaces, experiments, implementation status and test evidence |
+
+Design is authoritative for what the product should do. The Master Project Log is authoritative for why decisions were made and the current project-level direction. The Architecture & Implementation Log is authoritative for what has actually been inspected, implemented and verified. If a conflict appears, do not silently blend the statements: identify the conflict and resolve it in the document that owns that subject, then update dependent references.
+
+### Settled baseline
+
+- Local-first, specialised anti-speciesist/rights-based debate advocate; no cloud inference, no automatic posting and no external disclosure of private debate material.
+- Five-module modular monolith: Desktop Application, Debate Engine, Knowledge Engine, AI Engine and Core Infrastructure.
+- Debate-local ownership and isolation for transcripts, source assets, extracted content, corrections, derived state, indexes and caches.
+- Transcript/source records remain authoritative; interpretations and extracted structures remain derived, provenance-linked and revisable.
+- Knowledge Engine remains a distinct module; Debate Engine orchestrates debate-specific analysis and strategy.
+- Shared knowledge is a required logical capability, but its physical storage and release mechanism remain undecided.
+- Development follows the five-milestone roadmap and bounded, educational vertical slices. The first implementation slice is 1A, preceded by fresh repository/Git inspection and agreement on its contract.
+
+### Open decisions remain open
+
+The Design v2.0 open-decision register remains authoritative. In particular, no silent selection is made for application data paths, encryption/key management, backup/restore, undo/retention, concurrency policy, debate/argument schema, shared-corpus physical storage and release, retrieval/index technologies, research providers/cadence, production model/runtime/quantisation, OCR/vision, training data/methods, detailed import/debate UX, or Linux packaging/update targets. Security requirements do not imply that encryption, backup, credential storage or other controls have already been implemented.
+
+### Implementation and verification boundary
+
+The implementation snapshot in Architecture & Implementation Log v13.9 is the latest previously reported baseline, not a fresh repository inspection. The two package smoke tests were previously reported passing but were not rerun during this documentation freeze. No repository code, configuration, schema, tests or runtime settings were inspected, modified or executed as part of this final documentation pass. All security controls, roadmap features and acceptance cases remain requirements until implementation and observable test evidence are recorded.
+
+### Freeze scope
+
+This freeze establishes a coherent, traceable documentation baseline for implementation. It does not certify that every historical line in every retired source document has been individually audited, that the application is implementation-complete, or that any unexecuted acceptance/security test has passed. Historical source files are retained as recovery/reference material and do not override the three canonical documents.
+
 ## 2026-12-04 — Semantic clean pass 1
 
 The first historical clean pass removed duplicated technical experiment transcripts and repository-bootstrap detail from this project-level log. Their decision significance remains here; reproducible technical evidence is retained in the Architecture & Implementation Log. No product decision or implementation status was changed by this editorial pass. Historical entries not addressed by this pass remain subject to later review; this is not a claim that every line has been individually audited.
@@ -1696,3 +1624,43 @@ The first historical clean pass removed duplicated technical experiment transcri
 ## 2026-12-04 — Semantic clean pass 2
 
 Consolidated repeated advocate-identity and behavioural-requirement narratives into a concise decision record, and grouped the related evidence, knowledge, debate-isolation and deletion decisions. Current behaviour remains specified by Master Project Design v1.6; proposals remain distinguished from confirmed requirements. The detailed historical user decisions and their distinctions were retained without maintaining a duplicate behavioural specification in this log. In the Architecture & Implementation Log, a repeated copy of the same hardware/benchmark checkpoint was replaced with a cross-reference to the original experiment evidence. No source code, tests, schemas or runtime configuration were changed or executed. This pass is targeted semantic consolidation, not a claim that every remaining historical line has been individually audited.
+
+
+## 2026-12-04 — Semantic clean pass 3
+
+Consolidated the nine-debate archive establishment, deep-retrieval review and user-supplied transcript-correction history into one provenance-focused record. Preserved debate-specific corrections, branch relationships, exclusions, source limitations and the distinction between transcript evidence and editorial interpretation. The archive remains qualitative reference material, not verified factual evidence or approved benchmark/training data. In the Architecture & Implementation Log, repeated standalone-schema/repository/package-bootstrap chronology was consolidated while retaining the eight-test standalone artifact result, the later repository findings, package-bootstrap verification and persistence-decision reversal. Historical next-step text is explicitly subordinated to the current snapshot and Design v1.6 roadmap. No source code, repository files, schemas, tests or runtime configuration were changed or executed.
+
+
+## 2026-12-04 — Semantic clean pass 4
+
+The benchmark and data-governance history was reviewed against the technical log. The controlling distinctions remain: synthetic debate dialogue is not acceptable benchmark evidence; the two user-supplied video transcripts are reference-only and are not approved for verbatim benchmark, training, retrieval or public reuse; and any future direct reuse requires a separate rights/privacy/consent review. The technical benchmark specification and rubric are consolidated in Architecture & Implementation Log v13.5. No product requirement or implementation status changed. No code, tests, benchmark data or annotations were created or executed.
+
+
+## 2026-12-04 — Cross-document consistency audit (semantic clean pass 5)
+
+The three canonical documents were compared for alignment across product identity, five-module boundaries, privacy and debate isolation, shared-knowledge ownership, benchmark/data governance, implementation status, roadmap order and open decisions. One actionable ambiguity was found in Master Project Design v1.6 Section 5.4: its phrase “separate shared-knowledge store” could be read as a current physical-storage commitment, despite Section 6.1 explicitly deferring that choice. Design v1.7 now states the three-way logical ownership boundary and explicitly preserves the deferral of physical representation. No new product decision was made. The current implementation snapshot and roadmap remain unchanged; no repository code or tests were inspected or modified in this documentation-only audit.
+
+
+## 2026-12-04 — Requirement-to-architecture and validation traceability (semantic clean pass 6)
+
+The design's previous quick requirement map did not consistently name an accountable module or observable validation evidence, and it omitted several operational requirements. Master Project Design v2.0 replaces it with a traceability matrix covering ethical advocacy, factual integrity, voice and user control, interlocutor assessment, debate lifecycle, transcript and import fidelity, argument-state behaviour, shared knowledge, evidence appraisal, scoped retrieval, local inference, model specialisation, persistence, isolation/deletion, privacy, background cancellation, reliability/release and benchmark governance. Each row identifies a primary owner, supporting modules, design references and required validation evidence.
+
+The matrix is a design/verification plan, not a claim that features or tests exist. AY-29–AY-36 remain planned acceptance definitions, and the combined 36-case suite remains unexecuted unless separately evidenced. The architecture diagram was also corrected to avoid implying that shared knowledge has an approved physically separate store. No product scope or module boundary changed. No repository code or tests were inspected, changed or executed.
+
+
+## 2026-12-04 — Roadmap dependency and acceptance-gate audit (semantic clean pass 7)
+
+Master Project Design v2.0 strengthens milestone dependency rules and converts several broad acceptance statements into observable failure-inclusive evidence requirements. Foundation now explicitly requires a usable source-message entry path, migration/corruption/failed-write handling, source immutability and correction provenance, hash-verifiable assets, interrupted-import behaviour, a derivative inventory for deletion, partial-deletion reporting and local-model adapter contract tests. Later gates now require reviewed negative/ambiguous cases, corpus-option comparison before physical storage selection, benchmark freeze/leakage controls and release/upgrade/backup evidence. Cross-milestone rules clarify that the transcript/source records remain authoritative, OCR and model interpretations remain derived, and later milestones cannot waive earlier integrity/privacy gates.
+
+No milestone scope or settled product principle was changed. These are acceptance-plan clarifications, not evidence that the behaviours or tests exist. No repository code or tests were inspected, modified or executed.
+
+
+## 2026-12-04 — Security, privacy and data-lifecycle audit (semantic clean pass 8)
+
+Master Project Design v2.0 adds a scoped threat model and explicit controls for untrusted imported/retrieved content and prompt injection, cross-debate access, path traversal and archive extraction, malformed/oversized imports, model-generated actions, unintended network disclosure, model/runtime download provenance, credential handling, interrupted writes/partial deletion and diagnostic leakage. It states the limits of the local-first security model, prohibits model text from acting as executable authority in the initial product, and adds security validation to the release gate.
+
+These are design requirements and release checks, not claims of implemented protection or completed penetration testing. Encryption/key management, backup/restore, credential-store choice and other previously open decisions remain open. No repository code or tests were inspected, changed or executed.
+
+## 2026-12-04 — Final consolidated documentation audit and freeze
+
+Completed the final cross-document pass. Corrected the canonical index version/reference formatting, refreshed technical/design update metadata, and established the final canonical index, authority rules, settled baseline, open-decision register pointer and implementation-verification boundary. Design v2.0 and Architecture & Implementation Log v13.9 remain unchanged in substance; Master Project Log is v15.0. The documentation baseline is frozen for implementation. This was a documentation-only pass: no repository access, source changes or test execution occurred. The latest repository and test facts remain explicitly labelled as previously reported, not freshly verified.
