@@ -24,9 +24,9 @@ fashionable or makes the application more general-purpose.
 
 # ANTIYOKE --- Architecture & Implementation Log
 
-**Document version:** 12.4\
-**Updated:** 2 December 2026\
-**Status:** Canonical design v1.3; guided architecture course continuing with package-boundary design; repository reconnaissance complete; application implementation remains at package-bootstrap stage\
+**Document version:** 12.6\
+**Updated:** 4 December 2026\
+**Status:** Proposed design v1.4 under user review; v1.3 remains approved baseline; guided architecture course continuing with package-boundary design; repository reconnaissance complete; application implementation remains at package-bootstrap stage\
 **Related canonical record:** `Master_Project_Log.md`
 
 ------------------------------------------------------------------------
@@ -4269,3 +4269,74 @@ Continue Lesson 7 by explaining the five modules' responsibilities, allowed depe
 ### Verified implementation status
 
 No repository files or directories were changed in this exchange. No tests were run. The current verified baseline remains: `pyproject.toml` with setuptools `src` layout, `src/antiyoke/__init__.py`, empty `src/antiyoke/persistence/__init__.py`, and `tests/test_package.py` with two package smoke tests. Desktop UI, domain model, persistence, model interfaces/adapters, knowledge retrieval and debate workflows remain unimplemented.
+
+
+## 2026-12-04 — Design/log audit: research verification contract and shared-store decision reopened
+
+### Source review
+
+Reviewed the complete user-attached Master Project Design v1.3, Master Project Log v13.4 and this Architecture & Implementation Log v12.4. This entry records architecture implications only; it does not claim repository changes.
+
+### Clarified information-verification workflow
+
+New information supplied by the user is an input requiring analysis, not an automatic memory write or trusted knowledge-base insertion. The intended workflow is:
+
+1. Preserve the supplied item and its origin in the relevant user interaction/debate context.
+2. Extract the specific claim(s), source identity, scope, assumptions and questions requiring verification.
+3. Inspect the supplied source first when one is provided; for a scientific study, apply the existing study-first rule.
+4. Search public sources online when this materially improves accuracy, currency or completeness. Use a minimally revealing query; do not transmit private debate transcripts, private drafts or unnecessary user context.
+5. Inspect source metadata, abstract, accessible full text and methods separately; record what was actually accessed and appraised.
+6. Compare relevant evidence, counterevidence, replications, limitations, dates and scope. Distinguish source statements, extracted claims, appraised findings and AntiYoke's inferences.
+7. Return a calibrated result (supported / partly supported / unsupported / contradicted / uncertain / not verifiable with available access) with provenance and caveats.
+8. Pass the verified context to the Debate Engine, which owns debate-specific interpretation, ethical/argumentative reasoning, strategy and response drafting.
+9. Do not automatically promote the supplied item, opponent statements or debate-local findings into reusable shared knowledge. Any corpus curation/update is a separate controlled workflow.
+
+This is a proposed explicit contract derived from the user's clarification and existing approved research requirements. It should be incorporated into the canonical design after user review. Online search availability, provider/API, source policy, full-text access and refresh strategy remain open. Public online research does not authorise cloud inference or external processing of private debate content.
+
+### Module responsibility clarification
+
+Retain the five approved modules. Debate Engine owns the debate workflow, determines what needs analysis/verification, integrates the results and selects the strategy. Knowledge Engine owns reusable research/source management, public-source acquisition interfaces, provenance, evidence appraisal support and scoped retrieval. AI Engine provides local model capabilities. Core Infrastructure owns persistence/filesystem/configuration. Desktop Application coordinates user workflows and is the composition root. The Knowledge Engine is not a second autonomous debate agent and should not independently decide debate strategy.
+
+### Shared-knowledge persistence decision status
+
+The shared knowledge domain remains a required logical capability: reusable ethical/argumentative and empirical/research material must be distinguishable from debate-local state, traceable to sources, and retrievable across debates without cross-debate leakage. However, the user has reopened the need for a physically separate shared-knowledge database.
+
+Historical chronology matters: physical separation was initially open; on 30 November the user explicitly approved a central catalog + physically isolated per-debate stores + independent shared-knowledge store; the current conversation reopens that storage choice. Therefore, current status is **approved historically, reopened now, pending explicit user decision**. Do not implement the shared database schema merely because the old approval exists until the user resolves the reopening. Do not remove the logical knowledge corpus or Knowledge Engine as a side effect of reconsidering the database.
+
+Candidate implementation options to evaluate later:
+- A managed local document corpus with source manifests/metadata and rebuildable lexical indexes, without a dedicated knowledge SQLite database at first.
+- A dedicated SQLite knowledge store if structured source/document/version/claim/passage relationships and curation workflows justify it.
+- A hybrid in which original documents remain files and only durable metadata/provenance plus lexical search structures are stored in SQLite.
+
+Selection criteria: provenance integrity, version/correction/retraction tracking, source-to-claim relationships, retrieval relevance, counterevidence retrieval, deletion/update complexity, backup/recovery, corpus scale and implementation cost. Avoid a vector database or embeddings until benchmark evidence justifies them; FTS5 remains a candidate baseline, not yet implemented.
+
+### Terminology and privacy boundary
+
+Use “local inference and private debate processing” rather than an unqualified “strictly offline/local-only” statement. Controlled public-source web research is conditionally permitted. Private debate records, transcripts, drafts, assessments and debate-local indexes remain local and must not be sent to external AI/research services. Public queries must be minimised and stripped of identifying/private context.
+
+### Documentation consistency findings
+
+- Master Project Design v1.3 remains canonical until the user approves a revision.
+- Master Log v13.4 accurately captures the earlier chronology; this entry does not rewrite historical approvals.
+- Earlier Lesson 8 recommendations (TOML and specific OS directory roots) remain unapproved proposals. Do not code them as settled.
+- No new persistence package layout should be generated wholesale. The existing empty `src/antiyoke/persistence/__init__.py` remains unimplemented and its placement within Core Infrastructure is a design matter, not a reason to create a sixth top-level module.
+
+### Verified implementation status — unchanged
+
+No repository files, source code, package structure, schemas, databases, migrations, model interfaces, research provider, retrieval index, UI or tests were modified or run. Last reported baseline remains package bootstrap only: `pyproject.toml`, `src/antiyoke/__init__.py`, empty `src/antiyoke/persistence/__init__.py`, and two package smoke tests last reported passing. No RAG, shared-knowledge store, online research integration or debate workflow is implemented.
+
+### Next technical gate
+
+Resolve the shared-knowledge storage question and approve the explicit user-input verification contract before designing persistence schemas for the knowledge corpus. In parallel, continue the guided architecture course with a small foundational vertical slice that does not depend on a final knowledge-store technology decision.
+
+
+## Design decision update — proposed shared-knowledge and verification contracts (4 December 2026)
+
+**Decision status:** user selections recorded; canonical Design v1.4 is proposed for review, not yet approved.
+
+1. **Storage:** preserve the central catalog and physically isolated per-debate storage direction. The independent physical shared-knowledge store was explicitly approved on 30 November, but the user has reopened it and selected deferral. Therefore, the shared knowledge capability remains logically distinct, while its physical representation is unselected. Do not implement a dedicated `knowledge.sqlite` database or schema at this stage. Candidate options: managed document corpus plus rebuildable indexes; dedicated structured database; hybrid. Choose only after prototype/requirements review.
+2. **Verification contract:** user-supplied claims and sources must receive the same substantive verification discipline as opponent-supplied material. Preserve input/source provenance; inspect supplied source first; apply study-first review for scientific studies; distinguish discovery, metadata/abstract review, full-text inspection and methodological appraisal; assess support, counterevidence, limitations and uncertainty. Findings are returned to Debate Engine reasoning. No automatic shared-corpus promotion or training-data inclusion.
+3. **Module contract:** Knowledge Engine remains a separate module. Debate Engine owns debate-specific task planning, reasoning and strategy; Knowledge Engine owns reusable source management, provenance, research/appraisal support and scoped retrieval. No second autonomous agent/process is implied.
+4. **Network/privacy contract:** controlled public-source research is permitted in principle using minimised public queries. Local inference and private debate processing remain on-device. Private debate records, drafts, assessments and unnecessary user context must not be sent to external services. No cloud inference/fallback.
+
+**Implementation impact:** none yet. No repository files, schemas, databases, indexes, providers, UI or tests were modified or executed. The previously reported package-bootstrap baseline remains unchanged; do not describe these design decisions as implemented.

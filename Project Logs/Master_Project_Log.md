@@ -26,8 +26,8 @@ fashionable or makes the application more general-purpose.
 
 **Product:** AntiYoke --- Against Animal Exploitation\
 **Project:** Fresh desktop application (mobile project on hold)\
-**Master log version:** 13.4\
-**Updated:** 2 December 2026\
+**Master log version:** 13.6\
+**Updated:** 4 December 2026\
 **Status:** Design v1.3 remains canonical; guided course resumes with package-boundary design; repository reconnaissance complete; no new application implementation\
 **Canonical record:** This file is the project-level source of truth.
 
@@ -3895,3 +3895,73 @@ The next lesson should explain the responsibility and dependency boundaries of t
 ### Implementation status
 
 No repository files or directories were changed in this exchange. No tests were run. The last reported baseline remains the minimal `antiyoke` package, empty `persistence` package, and two package smoke tests. The user has not yet applied any new implementation changes.
+
+
+## 2026-12-04 — Canonical design and log audit; research-input clarification; open architecture review
+
+### Source set reviewed
+
+Reviewed the user-attached `AntiYoke_Master_Project_Design.md` (v1.3, 959 lines), `Master_Project_Log(1).md` (v13.4, 3,897 lines), and `Architecture_Implementation_Log(1).md` (v12.4, 4,271 lines). These are the source documents for this audit. Earlier generated v13.5/v12.5 copies mentioned in the preceding conversation were not treated as authoritative replacements for the uploaded originals.
+
+### Confirmed direction remains sound
+
+The product's central design remains coherent: a specialised animal-rights advocate; one local-first desktop application and modular monolith; five product modules; debate-local state isolation; transcript/source provenance; evidence appraisal; one Debate Engine reasoning orchestrator; replaceable local model providers; controlled training/evaluation; and user control over external actions. The implementation roadmap correctly delays sophisticated RAG and debate intelligence until the foundation and debate-state integrity are established.
+
+### Research and new-information workflow clarification
+
+The user clarified that new information they supply must be treated as a candidate claim/source to investigate, not as trusted permanent memory. AntiYoke should identify what is asserted, inspect the supplied source where available, search public sources online when this materially improves verification, cross-check findings, appraise evidence and limitations, then apply Debate Engine reasoning and advocacy strategy. It must be able to conclude that the user's input is supported, partly supported, misleading, unsupported or contradicted. It must not blindly accept, reject, or silently promote the input into foundational knowledge.
+
+This is consistent with the 30 November conditional approval for quality-gated public-source acquisition and the local/private-data boundary. Local inference and private debate processing remain on-device. Public web requests may use a minimally revealing query derived from the research question; private transcripts, private drafts and unnecessary user context must not be sent to external services. Online discovery, abstract/metadata review, full-text inspection and methodological appraisal are distinct evidence states. A search result or abstract is not a full-paper appraisal. The user's supplied source should be examined on its own merits before broader counter-search when it is a scientific study (study-first rule).
+
+The current canonical design already describes opponent-supplied scientific studies and research acquisition. A future design revision should make the same workflow explicitly apply to information supplied directly by the user, and specify the boundary between user-provided input, candidate evidence, appraised evidence and curated reusable corpus material. No such design revision is approved or implemented by this entry.
+
+### Shared knowledge: requirement versus storage implementation
+
+The source history establishes three distinct decisions:
+
+1. The user approved two logically distinct knowledge domains: ethical/argumentative and empirical/research. This is a semantic/retrieval requirement, not a demand for two databases.
+2. The user approved debate isolation and reusable product-wide knowledge. Debate-specific transcripts, argument state, assessments and strategy history must not leak between debates.
+3. On 30 November, the user subsequently approved a physical topology with a central catalog, independent per-debate stores and a physically separate shared-knowledge store. This later explicit approval superseded the earlier statement that physical separation was not mandated.
+
+The user has now reopened whether a dedicated shared-knowledge database is actually necessary, explaining that curated information will be supplied/updated through RAG and related methods and that new input must be independently verified rather than becoming automatic memory. This is a legitimate architecture review, but it does not silently revoke the 30 November approval. The decision is therefore marked **REOPENED — pending explicit resolution**.
+
+Recommendation for discussion: preserve a logically distinct, curated and provenance-bearing knowledge corpus and retrieval scope, but do not assume that it requires a dedicated SQLite database. Compare a simple local document corpus plus rebuildable lexical/index metadata against a separate structured knowledge database. Retain a separate database only if source/version/claim relationships, curation workflow, update/retraction handling, query needs or measured retrieval/integrity tests justify it. This recommendation is not approved. Do not remove the Knowledge Engine or collapse its responsibilities into the Debate Engine: the Debate Engine should own debate reasoning and decide what needs checking; the Knowledge Engine should provide research acquisition, source registry/provenance, appraisal support and scoped retrieval through stable interfaces.
+
+### Terminology correction
+
+Avoid using “local-only” as an ambiguous umbrella. The established requirement is local model inference and local/private debate processing, with no cloud inference or cloud fallback. Controlled online discovery/acquisition of public research is conditionally permitted. This was approved in principle on 30 November and is not a contradiction when the privacy boundary is enforced. Future design wording should say this explicitly.
+
+### Audit findings and required consolidation
+
+- The v1.3 blueprint is the canonical design authority; the two logs are chronological/implementation records. Historical behavioural and persistence documents remain references, not competing specifications.
+- The Master Log records the chronology correctly: early physical-storage openness (entry 30 November) was followed by explicit approval of the separate-store topology. Do not erase that history; annotate the current reopening.
+- Some older entries use “local-only” without the later network-research clarification. Preserve historical wording but rely on the later explicit clarification and update current summary language.
+- The Master Project Log and Architecture & Implementation Log repeat some architecture decisions. Keep concise decision summaries in the Master Log and implementation contracts/technical detail in the Architecture Log; avoid copying full design specifications into either.
+- The current design's open-decision list should explicitly include the now-reopened shared-knowledge storage implementation and the user-input verification workflow.
+- The earlier Lesson 8 discussion presented TOML, `%LOCALAPPDATA%` and a proposed directory tree as recommendations. They are not approved decisions and must remain proposals until discussed; OS paths, configuration format, backup and recovery are still open in Design v1.3.
+
+### Implementation status — unchanged
+
+No repository source files, package structure, databases, schemas, migrations, RAG corpus, online research provider, UI, model adapter or tests were changed or implemented in this audit. The last verified baseline remains the package-bootstrap state described in the 2 December entries: `pyproject.toml`, `src/antiyoke/__init__.py`, an empty `src/antiyoke/persistence/__init__.py`, and two package smoke tests as last reported by the user. Those tests were not rerun in this audit.
+
+### Decisions requested before revising the canonical design
+
+1. Confirm whether the physical shared-knowledge database should remain approved, be replaced by a file-based corpus/index arrangement, or be deferred until a working retrieval prototype demonstrates the need.
+2. Confirm whether user-supplied claims/sources should always enter the same verification workflow as opponent-supplied claims, with online public-source research invoked when useful and privacy-safe.
+3. Confirm that “Knowledge Engine” remains a distinct module/service boundary while the Debate Engine owns task planning and debate-specific reasoning.
+
+Until these are resolved, Master Project Design v1.3 remains canonical and unchanged. The next development lesson should pause before committing to the shared-knowledge persistence implementation; continue with architecture decisions and a minimal testable foundation that does not prematurely lock that choice.
+
+
+## Architecture decision reconciliation — 4 December 2026 (proposed Design v1.4)
+
+The user explicitly selected: (1) defer shared-knowledge physical storage; (2) apply the same verification standard to user-supplied information as to opponent-supplied information; (3) retain the Knowledge Engine as a separate module; and (4) permit controlled online public-source research.
+
+### Reconciliation with historical approvals
+
+- **Shared knowledge storage:** the 30 November approval of a physically separate shared-knowledge store is preserved. The user has now reopened that decision and selected **defer**. This is not a claim that the historical approval never occurred, nor an implementation selection for file-based storage. The logical shared-knowledge corpus, its provenance and explicit retrieval scope remain required. Do not implement a dedicated `knowledge.sqlite` schema until a later review selects the physical representation.
+- **User-supplied information:** apply the same substantive verification discipline as for opponent-supplied claims/sources. Preserve origin and source provenance; inspect supplied sources first where applicable; apply study-first appraisal to scientific studies; use controlled public research where useful; report uncertainty/access limitations. Verification is not automatic curation, permanent memory or training-data promotion.
+- **Knowledge Engine:** reaffirmed as a distinct module in the approved five-module modular monolith. Debate Engine owns debate analysis planning, reasoning and strategy; Knowledge Engine owns reusable source/knowledge management, provenance, appraisal support and scoped retrieval.
+- **Online research:** controlled public-source research remains permitted in principle under the 30 November privacy decision. Local inference and private debate processing remain on-device. Minimise public queries; never transmit private debate transcripts, drafts, opponent assessments or unnecessary user context to external research/AI services. This is not permission for cloud inference.
+
+A proposed Master Project Design v1.4 has been prepared for review. Until the user accepts it, v1.3 remains the approved canonical design baseline. No code, schema, database, RAG index, research integration or tests were changed by these decisions.
